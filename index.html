@@ -359,13 +359,16 @@ const RANK_MODES=['wakaba','normal'];
 const rankEl=document.getElementById('rank'),rankb=document.getElementById('rankb'),rankform=document.getElementById('rankform');
 const rankname=document.getElementById('rankname'),ranksend=document.getElementById('ranksend'),rankmsg=document.getElementById('rankmsg'),ranklist=document.getElementById('ranklist');
 let rankOpen=false,rankTab='wakaba',rankMine=null,fb=null;
-async function fbInit(){
-  if(fb)return fb;
-  const V='10.12.2';
-  const [appm,fs]=await Promise.all([
-    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
-    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
-  fb={fs,db:fs.getFirestore(appm.initializeApp(FIREBASE_CONFIG))};
+// 読み込み中に何度呼ばれても初期化は1回だけ（同じ Promise を使い回す。失敗したら次回やり直す）
+function fbInit(){
+  if(!fb){
+    const V='10.12.2';
+    fb=Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)])
+      .then(([appm,fs])=>({fs,db:fs.getFirestore(appm.initializeApp(FIREBASE_CONFIG))}))
+      .catch(err=>{fb=null;throw err});
+  }
   return fb;
 }
 async function loadRank(m){
@@ -963,9 +966,9 @@ function drawJumpGuide(){
   }
 }
 const CROWD_END=650;   // 観客がいる範囲（スタートから約65m）
+const SPEC_COLS=['#e8504a','#3a7bd5','#f2c230','#2e9b55','#8a5cd6','#f08a3c','#e0e0e0','#d63a7a'];
 function specP(p,id){
-  const s=p.s,h1=hsh(id+700),h2=hsh(id+800),h3=hsh(id+900);
-  const cols=['#e8504a','#3a7bd5','#f2c230','#2e9b55','#8a5cd6','#f08a3c','#e0e0e0','#d63a7a'];
+  const s=p.s,h1=hsh(id+700),h2=hsh(id+800),h3=hsh(id+900),cols=SPEC_COLS;
   const body=cols[Math.floor(h1*cols.length)],hat=cols[Math.floor(h2*cols.length)];
   const tt=performance.now()/1000,ph=h3*6.28,wave=Math.sin(tt*7+ph),jump=Math.max(0,Math.sin(tt*5+ph))*2.5*s*(h3>0.6?1:0);
   const by=p.y-jump;
