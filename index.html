@@ -49,14 +49,32 @@ canvas{display:block;border-radius:8px;touch-action:none}
 #ach .achl li.lock{opacity:0.55}
 #ach .achl b{color:#ffd36a}
 #ach .achl small{color:#b8cbe0}
-#ach,#help{position:fixed;inset:0;background:rgba(10,20,30,0.6);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
-#help[hidden],#ach[hidden]{display:none}
-#ach .box,#help .box{background:#1f3247;color:#fff;border-radius:16px;padding:20px 22px;max-width:380px;width:100%;max-height:90vh;overflow:auto}
-#ach h2,#help h2{font-size:20px;text-align:center;margin-bottom:12px}
-#ach h3,#help h3{font-size:14px;color:#ffd36a;margin:12px 0 6px}
+#ach,#help,#rank{position:fixed;inset:0;background:rgba(10,20,30,0.6);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+#help[hidden],#ach[hidden],#rank[hidden]{display:none}
+#ach .box,#help .box,#rank .box{background:#1f3247;color:#fff;border-radius:16px;padding:20px 22px;max-width:380px;width:100%;max-height:90vh;overflow:auto}
+#ach h2,#help h2,#rank h2{font-size:20px;text-align:center;margin-bottom:12px}
+#ach h3,#help h3,#rank h3{font-size:14px;color:#ffd36a;margin:12px 0 6px}
 #help ul{padding-left:1.2em;font-size:14px;line-height:1.7;color:#dbe8f4}
-#ach .row,#help .row{display:flex;justify-content:center;margin-top:16px}
-#ach .row button,#help .row button{padding:9px 24px;border:none;border-radius:8px;background:#c0563f;color:#fff;font-size:14px;cursor:pointer;font-family:inherit}
+#ach .row,#help .row,#rank .row{display:flex;justify-content:center;margin-top:16px}
+#ach .row button,#help .row button,#rank .row button{padding:9px 24px;border:none;border-radius:8px;background:#c0563f;color:#fff;font-size:14px;cursor:pointer;font-family:inherit}
+#rankb{position:absolute;left:50%;top:74%;transform:translateX(-50%);display:none;padding:8px 16px;border:2px solid #ffd36a;border-radius:10px;background:rgba(27,42,58,0.9);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;z-index:5;white-space:nowrap;touch-action:manipulation}
+#rankb.show{display:block}
+#rank .tabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+#rank .tabs button{padding:6px 14px;border:2px solid #4c6d90;border-radius:8px;background:#2b4560;color:#fff;font-size:13px;cursor:pointer;font-family:inherit}
+#rank .tabs button.sel{border-color:#ffd36a;background:#4a5f2a}
+#rankform{background:#26405a;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+#rankform[hidden]{display:none}
+#rankform .f{display:flex;gap:6px;margin-top:8px}
+#rankform input{flex:1;min-width:0;padding:7px 9px;border:2px solid #4c6d90;border-radius:8px;background:#1b2a3a;color:#fff;font-size:15px;font-family:inherit;-webkit-user-select:text;user-select:text}
+#rankform button{padding:7px 14px;border:none;border-radius:8px;background:#c0563f;color:#fff;font-size:14px;cursor:pointer;font-family:inherit}
+#rankform button:disabled{opacity:0.5;cursor:default}
+#rankmsg{font-size:12px;color:#b8cbe0;text-align:center;min-height:1.4em;margin-bottom:6px}
+#ranklist{list-style:none;padding:0;font-size:14px}
+#ranklist li{display:flex;gap:8px;padding:6px 8px;border-radius:8px;background:#26405a;margin-bottom:4px}
+#ranklist li.me{background:#5a4a1f;outline:2px solid #ffd36a}
+#ranklist .n{width:2.2em;text-align:right;color:#ffd36a;font-weight:700}
+#ranklist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ranklist .sc{font-weight:700}
 #cfg{position:fixed;inset:0;background:rgba(10,20,30,0.6);display:flex;align-items:center;justify-content:center;z-index:10}
 #cfg[hidden]{display:none}
 #cfg .box{background:#1f3247;color:#fff;border-radius:16px;padding:22px 24px;min-width:340px}
@@ -109,9 +127,9 @@ canvas{display:block;border-radius:8px;touch-action:none}
   <ul>
     <li>通常：曲がりながら跳んでも転ばない</li>
     <li>達人：通常より速く、曲がりながら跳ぶと転ぶことがある</li>
-    <li id="helpdbg">デバッグ：障害物に当たらない。倒木の前に跳ぶタイミングを表示（記録・実績なし）</li>
+    <li id="helpdbg">デバッグ：通常モードが基準。障害物に当たらない。倒木の前に跳ぶタイミングを表示（記録・実績なし）</li>
   </ul>
-  <p style="font-size:12px;color:#b8cbe0;margin-top:4px">最高記録はモードごとに別々です。</p>
+  <p style="font-size:12px;color:#b8cbe0;margin-top:4px">最高記録はモードごとに別々です。プレイ中は Esc キーで一時停止できます。</p>
   <h3>危険</h3>
   <ul>
     <li>後ろから落石が狙ってくる。矢印に変わったら向きが確定</li>
@@ -121,6 +139,17 @@ canvas{display:block;border-radius:8px;touch-action:none}
     <li>進むほど速く、障害物も落石も増える</li>
   </ul>
   <div class="row"><button id="helpclose">閉じる</button></div>
+</div></div>
+<div id="rank" hidden><div class="box">
+  <h2>🌐 ランキング</h2>
+  <form id="rankform" hidden>
+    <div id="rankmine"></div>
+    <div class="f"><input id="rankname" maxlength="12" placeholder="名前（12文字まで）" autocomplete="nickname"><button id="ranksend" type="submit">登録</button></div>
+  </form>
+  <div class="tabs"><button data-m="wakaba">通常</button><button data-m="normal">達人</button></div>
+  <div id="rankmsg"></div>
+  <ol id="ranklist"></ol>
+  <div class="row"><button id="rankclose">閉じる</button></div>
 </div></div>
 <div id="wrap">
   <div id="stage">
@@ -136,6 +165,7 @@ canvas{display:block;border-radius:8px;touch-action:none}
     </div>
     <button id="skipb">⏩ 5秒スキップ</button>
     <button id="pauseb">⏸ 一時停止</button>
+    <button id="rankb"></button>
     <div id="tools"><button id="helpb">？ 遊び方</button><button id="achb">🏆 実績</button><button id="gear">⚙ キー設定</button></div>
   </div>
   <div id="pad">
@@ -157,6 +187,9 @@ const JUMP_BUFFER=0.12; // 着地の何秒前までのジャンプ入力を連�
 const FALL_GREEN=0.55; // ゲージの緑と黄の境目（約32°）
 const FALL_SURE=1.05;  // この傾き以上で曲がりながら跳ぶと確実に転倒（ゲージの黄と橙の境目）    // 実際に使う値（デバッグモードでは設定値）
 const DEBUG_HIDDEN=true;   // 公開時は true に：デバッグモードは隠しコマンドで出現
+// ---------- オンラインランキング（Firebase Firestore） ----------
+// Firebase コンソールの「ウェブアプリの設定」の値を貼り付ける。null のままならランキングは非表示
+const FIREBASE_CONFIG=null;
 const LOCKD=115;       // 落石の狙いが確定する距離（大きいほど早く確定）
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');
 const pad=document.getElementById('pad');
@@ -302,18 +335,96 @@ function skip5(){
   score=Math.max(score,Math.floor(P.y/10));
 }
 skipb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();skip5()});
-// 一時停止（デバッグ）：止めている間は設定パネルも触れる
+// 一時停止（全モードで Esc、デバッグはボタンも）：デバッグでは止めている間に設定パネルも触れる
 let paused=false;
 const pauseb=document.getElementById('pauseb');
 function togglePause(){
-  if(state!=='play'||!isDebug())return;
+  if(state!=='play')return;
   paused=!paused;keys.l=keys.r=false;
-  if(!paused)JUMP=SAVE.dbgJump;   // 停止中に変えた滞空時間を反映
+  if(!paused&&isDebug())JUMP=SAVE.dbgJump;   // 停止中に変えた滞空時間を反映
 }
 pauseb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();togglePause()});
 jr.addEventListener('input',()=>{SAVE.dbgJump=+jr.value;saveData();renderDbg()});
 jr.addEventListener('change',()=>jr.blur());
 document.getElementById('jreset').addEventListener('click',()=>{SAVE.dbgJump=JUMP_BASE;saveData();renderDbg()});
+// ---------- オンラインランキング ----------
+const RANK_MODES=['wakaba','normal'];
+const rankEl=document.getElementById('rank'),rankb=document.getElementById('rankb'),rankform=document.getElementById('rankform');
+const rankname=document.getElementById('rankname'),ranksend=document.getElementById('ranksend'),rankmsg=document.getElementById('rankmsg'),ranklist=document.getElementById('ranklist');
+let rankOpen=false,rankTab='wakaba',rankMine=null,fb=null;
+async function fbInit(){
+  if(fb)return fb;
+  const V='10.12.2';
+  const [appm,fs]=await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
+  fb={fs,db:fs.getFirestore(appm.initializeApp(FIREBASE_CONFIG))};
+  return fb;
+}
+async function loadRank(m){
+  rankmsg.textContent='読み込み中…';ranklist.innerHTML='';
+  try{
+    const {fs,db}=await fbInit();
+    const snap=await fs.getDocs(fs.query(fs.collection(db,'scores_'+m),fs.orderBy('score','desc'),fs.limit(20)));
+    if(rankTab!==m)return;
+    ranklist.innerHTML='';let i=0,myPos=0;
+    snap.forEach(d=>{
+      const v=d.data();i++;
+      const li=document.createElement('li');
+      if(rankMine&&rankMine.id===d.id){li.className='me';myPos=i}
+      [['n',i+'.'],['nm',String(v.name||'')],['sc',(v.score|0)+' m']].forEach(([c,tx])=>{const sp=document.createElement('span');sp.className=c;sp.textContent=tx;li.appendChild(sp)});
+      ranklist.appendChild(li);
+    });
+    let msg=i?'上位20件':'まだ記録がありません。最初の1人になろう！';
+    if(rankMine&&rankMine.mode===m){
+      if(!myPos){
+        const c=await fs.getCountFromServer(fs.query(fs.collection(db,'scores_'+m),fs.where('score','>',rankMine.score)));
+        myPos=c.data().count+1;
+      }
+      msg='登録しました！ あなたは '+myPos+' 位です';
+    }
+    if(rankTab===m)rankmsg.textContent=msg;
+  }catch(err){console.error(err);if(rankTab===m)rankmsg.textContent='ランキングを読み込めませんでした（通信を確認してください）'}
+}
+function setRankTab(m){
+  rankTab=m;
+  rankEl.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.m===m));
+  loadRank(m);
+}
+function openRank(){
+  if(!FIREBASE_CONFIG||state==='play'||state==='dying')return;
+  rankOpen=true;keys.l=keys.r=false;rankMine=null;
+  const canSend=state==='over'&&lastRun&&!lastRun.sent&&lastRun.score>0;
+  rankform.hidden=!canSend;
+  if(canSend){
+    document.getElementById('rankmine').textContent='今回の記録：'+MODES[lastRun.mode].name+'モード '+lastRun.score+' m';
+    rankname.value=SAVE.rankName||'';ranksend.disabled=false;
+  }
+  rankEl.hidden=false;
+  setRankTab(canSend?lastRun.mode:(RANK_MODES.includes(mode)?mode:'wakaba'));
+  if(canSend&&isPC)rankname.focus();
+}
+function closeRank(){rankOpen=false;rankEl.hidden=true;if(document.activeElement)document.activeElement.blur()}
+rankform.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=rankname.value.replace(/\s+/g,' ').trim().slice(0,12);
+  if(!name){rankmsg.textContent='名前を入力してください';rankname.focus();return}
+  if(!lastRun||lastRun.sent)return;
+  ranksend.disabled=true;rankmsg.textContent='送信中…';
+  SAVE.rankName=name;saveData();
+  try{
+    const {fs,db}=await fbInit();
+    const ref=await fs.addDoc(fs.collection(db,'scores_'+lastRun.mode),{name,score:lastRun.score,at:fs.serverTimestamp()});
+    lastRun.sent=true;rankMine={id:ref.id,mode:lastRun.mode,score:lastRun.score};
+    rankform.hidden=true;rankname.blur();
+    setRankTab(lastRun.mode);
+  }catch(err){console.error(err);ranksend.disabled=false;rankmsg.textContent='登録できませんでした。もう一度お試しください'}
+});
+rankEl.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setRankTab(b.dataset.m)));
+rankb.addEventListener('pointerdown',e=>e.stopPropagation());
+rankb.addEventListener('click',()=>{rankb.blur();openRank()});
+document.getElementById('rankclose').addEventListener('click',closeRank);
+rankEl.addEventListener('pointerdown',e=>{if(e.target===rankEl)closeRank()});
 const achEl=document.getElementById('ach'),pv=document.getElementById('pv');
 function drawPreview(){
   const pc=pv.getContext('2d'),keep=ctx;
@@ -362,8 +473,9 @@ cfg.addEventListener('pointerdown',e=>{if(e.target===cfg)closeCfg()});
 
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
-  if(e.code==='Escape'&&state==='play'&&isDebug()){e.preventDefault();togglePause();return}
+  if(e.code==='Escape'&&state==='play'){e.preventDefault();togglePause();return}
   if(paused)return;
+  if(rankOpen){if(e.code==='Escape'){e.preventDefault();closeRank()}return}
   if(achOpen){e.preventDefault();if(e.code==='Escape')closeAch();return}
   if(helpOpen){e.preventDefault();if(e.code==='Escape'||actOf(e.code)==='j')closeHelp();return}
   if(cfgOpen){
@@ -390,7 +502,7 @@ addEventListener('blur',()=>{keys.l=keys.r=false});
 
 function action(isJump){
   if(paused)return;
-  if(cfgOpen||helpOpen||achOpen)return;
+  if(cfgOpen||helpOpen||achOpen||rankOpen)return;
   if(state==='title'){start();return}
   if(state==='over'){if(overT>0.7)start();return}
   if(state==='play'&&isJump)doJump();
@@ -470,7 +582,7 @@ const MODES={
   wakaba:{name:'通常',spd:0.75,noFall:true,col:'#cfe0f2'},
   normal:{name:'達人',spd:1,col:'#ff8a5c'},
   master:{name:'（未使用）',spd:1.3,col:'#ff5c5c'},
-  debug:{name:'デバッグ',spd:1,debug:true,col:'#c39cff'},
+  debug:{name:'デバッグ',spd:0.75,noFall:true,debug:true,col:'#c39cff'},   // 通常モードが基準（速度×1.00＝通常の速さ）
 };
 const MODE_ORDER=['wakaba','normal','debug'];   // master は選択不可
 let debugUnlocked=!DEBUG_HIDDEN;
@@ -484,7 +596,7 @@ if(typeof SAVE.dbgCamc!=='number')SAVE.dbgCamc=270;
 if(typeof SAVE.dbgFlat!=='boolean')SAVE.dbgFlat=true;
 const isDebug=()=>!!MODES[mode].debug;
 const noHit=()=>isDebug()&&!SAVE.dbgHit;   // デバッグで当たり判定オフ
-const modeSpd=()=>isDebug()?SAVE.dbgSpd:MODES[mode].spd;
+const modeSpd=()=>isDebug()?MODES.debug.spd*SAVE.dbgSpd:MODES[mode].spd;
 const bestKey=m=>m==='normal'?'dhp_best':'dhp_best_'+m;
 function loadBest(){best=0;if(isDebug())return;try{best=+localStorage.getItem(bestKey(mode))||0}catch(e){}}
 loadBest();
@@ -499,10 +611,12 @@ function unlock(id){
 }
 function rewardText(a){return (a.reward[0]==='hat'?'帽子「'+HATS[a.reward[1]]:'ウェア「'+WEARS[a.reward[1]])+'」'}
 let run={logs:0,rocks:0,deer:0};
+let lastRun=null;   // ランキング登録用：直前のプレイ（モード・距離・登録済みか）
 
 // ---------- 状態 ----------
 let deers=[],deerTimer=0,seed=0,state='title',P,camY,obs,nextObsY,rocks=[],rockTimer,hist,trail,t,deadT,overT,reason,newRec,score,spray;
 function reset(){
+  lastRun=null;
   P={x:W/2,y:0,v:160,th:0,turn:0,jumpT:0,willFall:false};
   camY=-H*0.32;obs=[];nextObsY=650;rocks=[];rockTimer=rand(2,5);deers=[];deerTimer=rand(1,3);
   paused=false;hist=[];trail=[];t=0;run={logs:0,rocks:0,deer:0};runNew=[];deadT=0;overT=0;reason='';newRec=false;score=0;spray=[];
@@ -534,6 +648,7 @@ function die(r){
   if(state!=='play')return;
   state='dying';deadT=0.9;reason=r;
   if(isDebug())return;   // デバッグは記録しない
+  lastRun={mode,score,sent:false};
   if(score>best){best=score;newRec=true;try{localStorage.setItem(bestKey(mode),best)}catch(e){}}
   SAVE.plays++;
   if(!SAVE.deaths.includes(r))SAVE.deaths.push(r);
@@ -1180,7 +1295,7 @@ function draw(){
     ctx.fillStyle='rgba(20,30,45,0.35)';ctx.fillRect(0,0,W,H);
     ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 28px sans-serif';
     ctx.fillText('一時停止中',W/2,H*0.55);
-    ctx.font='13px sans-serif';ctx.fillText(isPC?'Escキー / ボタンで再開':'ボタンで再開',W/2,H*0.55+26);
+    ctx.font='13px sans-serif';ctx.fillText(isDebug()?(isPC?'Escキー / ボタンで再開':'ボタンで再開'):'Escキーで再開',W/2,H*0.55+26);
   }
   drawToast();
 }
@@ -1253,11 +1368,14 @@ function drawOver(){
 
 let last=performance.now();
 function loop(now){
-  const menu=(state==='title'||state==='over')&&!cfgOpen&&!helpOpen&&!achOpen;
+  const menu=(state==='title'||state==='over')&&!cfgOpen&&!helpOpen&&!achOpen&&!rankOpen;
   tools.classList.toggle('show',menu);modeb.classList.toggle('show',menu);dbgp.classList.toggle('show',menu&&isDebug());skipb.classList.toggle('show',state==='play'&&isDebug()&&!paused);
   pauseb.classList.toggle('show',state==='play'&&isDebug());
+  const canSend=state==='over'&&lastRun&&!lastRun.sent&&lastRun.score>0;
+  rankb.classList.toggle('show',!!FIREBASE_CONFIG&&menu&&(state==='title'||canSend||(state==='over'&&overT>0.7)));
+  const rt=canSend?'🌐 ランキングに登録':'🌐 ランキング';if(rankb.textContent!==rt)rankb.textContent=rt;
   pauseb.classList.toggle('on',paused);const pt=paused?'▶ 再開':'⏸ 一時停止';if(pauseb.textContent!==pt)pauseb.textContent=pt;
-  if(state==='play'&&paused)dbgp.classList.add('show');
+  if(state==='play'&&paused&&isDebug())dbgp.classList.add('show');
   dbgp.classList.toggle('paused',state==='play'&&paused);
   const dt=Math.min(0.033,(now-last)/1000);last=now;
   if(!(paused&&state==='play'))update(dt);
