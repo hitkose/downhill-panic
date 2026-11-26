@@ -189,7 +189,14 @@ const FALL_SURE=1.05;  // この傾き以上で曲がりながら跳ぶと確実
 const DEBUG_HIDDEN=true;   // 公開時は true に：デバッグモードは隠しコマンドで出現
 // ---------- オンラインランキング（Firebase Firestore） ----------
 // Firebase コンソールの「ウェブアプリの設定」の値を貼り付ける。null のままならランキングは非表示
-const FIREBASE_CONFIG=null;
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyCUZ1YZ7pNyPLu6o_2kOZXzENQqBgdQi4s",
+  authDomain:"myfirstgame-ca7e4.firebaseapp.com",
+  projectId:"myfirstgame-ca7e4",
+  storageBucket:"myfirstgame-ca7e4.firebasestorage.app",
+  messagingSenderId:"590189677525",
+  appId:"1:590189677525:web:b673a124d3d2b4e265cb5c"
+};
 const LOCKD=115;       // 落石の狙いが確定する距離（大きいほど早く確定）
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');
 const pad=document.getElementById('pad');
