@@ -162,7 +162,6 @@ canvas{display:block;border-radius:8px;touch-action:none}
       <div class="r"><span class="l">滞空時間 <b id="jv">0.43</b>秒</span><input type="range" id="jr" min="0.25" max="0.9" step="0.01"><button id="jreset">初期値</button></div>
       <div class="r"><span class="l">速度 ×<b id="sv">1.00</b></span><input type="range" id="sr" min="0.5" max="2" step="0.05"><button id="sreset">初期値</button></div>
       <div class="r"><span class="l">視点の高さ <b id="hv"></b></span><input type="range" id="hr" min="0" max="100" step="1"><button id="hreset">初期値</button></div>
-      <div class="r" style="display:none"><span class="l">遠近の強さ <b id="cv2"></b></span><input type="range" id="cr" min="0" max="100" step="1"><button id="creset">初期値</button></div>
       <div class="r"><span class="l">遠近法</span><button id="flatb"></button></div>
       <div class="r"><span class="l">当たり判定</span><button id="hitb"></button></div>
     </div>
@@ -188,7 +187,7 @@ let JUMP=JUMP_BASE;
 const ROCK_REL=90;     // 落石がスキーヤーより速い分（px/秒）。小さいほどゆっくり迫る（元は110）
 const JUMP_BUFFER=0.12; // 着地の何秒前までのジャンプ入力を連続ジャンプとして受け付けるか
 const FALL_GREEN=0.55; // ゲージの緑と黄の境目（約32°）
-const FALL_SURE=1.05;  // この傾き以上で曲がりながら跳ぶと確実に転倒（ゲージの黄と橙の境目）    // 実際に使う値（デバッグモードでは設定値）
+const FALL_SURE=1.05;  // この傾き以上で曲がりながら跳ぶと確実に転倒（ゲージの黄と橙の境目）
 const DEBUG_HIDDEN=true;   // 公開時は true に：デバッグモードは隠しコマンドで出現
 // ---------- オンラインランキング（Firebase Firestore） ----------
 // Firebase コンソールの「ウェブアプリの設定」の値を貼り付ける。null のままならランキングは非表示
@@ -308,18 +307,14 @@ modeb.addEventListener('click',()=>{
 // デバッグ：滞空時間の設定
 const dbgp=document.getElementById('dbgp'),jr=document.getElementById('jr'),jv=document.getElementById('jv');
 const sr=document.getElementById('sr'),sv=document.getElementById('sv'),hitb=document.getElementById('hitb'),skipb=document.getElementById('skipb');
-// 視野：視点の高さ 0〜100（大きいほど高い）→ 地平線 260〜60、遠近の強さ 0〜100（大きいほど強い）→ CAMC 600〜150
-const hr=document.getElementById('hr'),hv=document.getElementById('hv'),cr=document.getElementById('cr'),cv2=document.getElementById('cv2');
+// 視野：視点の高さ 0〜100（大きいほど高い）→ 地平線 260〜60
+const hr=document.getElementById('hr'),hv=document.getElementById('hv');
 const horToV=h=>Math.round((260-h)/2),vToHor=v=>260-v*2;
-const camcToV=c=>Math.round((600-c)/4.5),vToCamc=v=>600-v*4.5;
 hr.addEventListener('input',()=>{SAVE.dbgHor=vToHor(+hr.value);saveData();renderDbg()});
-cr.addEventListener('input',()=>{SAVE.dbgCamc=vToCamc(+cr.value);saveData();renderDbg()});
-hr.addEventListener('change',()=>hr.blur());cr.addEventListener('change',()=>cr.blur());
+hr.addEventListener('change',()=>hr.blur());
 document.getElementById('hreset').addEventListener('click',()=>{SAVE.dbgHor=HOR_DEF;saveData();renderDbg()});
-document.getElementById('creset').addEventListener('click',()=>{SAVE.dbgCamc=CAMC_DEF;saveData();renderDbg()});
 function renderDbg(){
   hr.value=horToV(SAVE.dbgHor);hv.textContent=horToV(SAVE.dbgHor);
-  cr.value=camcToV(SAVE.dbgCamc);cv2.textContent=camcToV(SAVE.dbgCamc);
   jr.value=SAVE.dbgJump;jv.textContent=(+SAVE.dbgJump).toFixed(2);
   sr.value=SAVE.dbgSpd;sv.textContent=(+SAVE.dbgSpd).toFixed(2);
   flatb.textContent=SAVE.dbgFlat?'なし（平面）':'あり';
@@ -444,7 +439,7 @@ function drawPreview(){
   pc.clearRect(0,0,120,140);
   ctx=pc;
   ctx.fillStyle='rgba(50,60,80,0.25)';ctx.beginPath();ctx.ellipse(60,118,26,9,0,0,7);ctx.fill();
-  drawFigure(60,118,2.4,0,SAVE.hat,SAVE.wear,'ski');
+  drawFigure(60,118,2.4,0,SAVE.hat,SAVE.wear);
   ctx=keep;
 }
 function renderAch(){
@@ -576,28 +571,25 @@ const ACH=[
   {id:'alldeath',name:'理不尽コンプリート',desc:'7種類すべての終わり方を経験する',reward:['wear','rainbow']},
 ];
 const HATS={knit_red:'赤ニット',knit_blue:'青ニット',knit_yellow:'黄ニット',helmet:'ヘルメット',crown:'王冠',antler:'鹿の角',tophat:'シルクハット'};
-const BOARDS={ski:'スキー',snowboard:'スノーボード'};
 const WEARS={blue:'青',green:'緑',red:'赤',white:'白',black:'黒',gold:'金',rainbow:'虹'};
 const DEATHS=['tree','log','stump','rock','reverse','jumpfall','deer'];
-let SAVE={ach:[],deaths:[],plays:0,hat:'knit_red',wear:'blue',board:'ski',mode:'wakaba'};
+let SAVE={ach:[],deaths:[],plays:0,hat:'knit_red',wear:'blue',mode:'wakaba'};
 try{const v=JSON.parse(localStorage.getItem('dhp_save'));if(v)SAVE=Object.assign(SAVE,v)}catch(e){}
 function saveData(){try{localStorage.setItem('dhp_save',JSON.stringify(SAVE))}catch(e){}}
 const has=id=>SAVE.ach.includes(id);
 function owned(kind,key){
-  if(kind==='board')return true;
   if(kind==='hat'&&key==='knit_red')return true;
   if(kind==='wear'&&key==='blue')return true;
   return ACH.some(a=>a.reward[0]===kind&&a.reward[1]===key&&has(a.id));
 }
 // ---------- モード ----------
 const MODES={
-  // 内部キーはそのまま、表示名を変更（旧わかば→通常、旧通常→達人、旧達人は選択不可）
+  // 内部キーはそのまま、表示名を変更（旧わかば→通常、旧通常→達人）
   wakaba:{name:'通常',spd:0.75,noFall:true,col:'#cfe0f2'},
   normal:{name:'達人',spd:1,col:'#ff8a5c'},
-  master:{name:'（未使用）',spd:1.3,col:'#ff5c5c'},
   debug:{name:'デバッグ',spd:0.75,noFall:true,debug:true,col:'#c39cff'},   // 通常モードが基準（速度×1.00＝通常の速さ）
 };
-const MODE_ORDER=['wakaba','normal','debug'];   // master は選択不可
+const MODE_ORDER=['wakaba','normal','debug'];
 let debugUnlocked=!DEBUG_HIDDEN;
 const modeOrder=()=>debugUnlocked?MODE_ORDER:MODE_ORDER.filter(m=>m!=='debug');
 let mode=MODES[SAVE.mode]&&modeOrder().includes(SAVE.mode)?SAVE.mode:'wakaba';
@@ -605,7 +597,6 @@ if(typeof SAVE.dbgJump!=='number')SAVE.dbgJump=JUMP_BASE;
 if(typeof SAVE.dbgSpd!=='number')SAVE.dbgSpd=1;
 if(typeof SAVE.dbgHit!=='boolean')SAVE.dbgHit=false;
 if(typeof SAVE.dbgHor!=='number')SAVE.dbgHor=165;
-if(typeof SAVE.dbgCamc!=='number')SAVE.dbgCamc=270;
 if(typeof SAVE.dbgFlat!=='boolean')SAVE.dbgFlat=true;
 const isDebug=()=>!!MODES[mode].debug;
 const noHit=()=>isDebug()&&!SAVE.dbgHit;   // デバッグで当たり判定オフ
@@ -926,10 +917,10 @@ function drawNightTint(tint,y0){
 
 // ---------- 描画（遠近法・後方見下ろし視点） ----------
 const HOR_DEF=165;       // 地平線の高さ（大きいほど低い視点）
-const CAMC_DEF=270;      // カメラとスキーヤーの前後距離（大きいほど遠近がゆるい）
-let HOR=HOR_DEF,CAMC=CAMC_DEF,CAMH=H*0.8-HOR;   // CAMH：スキーヤーは画面の下から2割の位置
+const CAMC=270;          // カメラとスキーヤーの前後距離（大きいほど遠近がゆるい）
+let HOR=HOR_DEF,CAMH=H*0.8-HOR;   // CAMH：スキーヤーは画面の下から2割の位置
 function applyView(){
-  if(isDebug()){HOR=SAVE.dbgHor;CAMC=CAMC_DEF}else{HOR=HOR_DEF;CAMC=CAMC_DEF}   // 遠近の強さの設定は試しに無効化中
+  HOR=isDebug()?SAVE.dbgHor:HOR_DEF;   // デバッグでは視点の高さを変えられる
   CAMH=H*0.8-HOR;
 }
 let camX=W/2;
@@ -1023,13 +1014,12 @@ function drawGround(){
   }
   // シュプール
   ctx.strokeStyle='rgba(120,150,190,0.4)';
-  const sbTrail=false;
-  for(const off of(sbTrail?[0]:[-4,4])){
+  for(const off of[-4,4]){
     ctx.beginPath();let pen=false;
     for(const q of trail){
       const p=q.air?null:proj(q.x+off,q.y);
       if(!p){pen=false;continue}
-      ctx.lineWidth=(sbTrail?6:2)*p.s;
+      ctx.lineWidth=2*p.s;
       if(!pen){ctx.moveTo(p.x,p.y);pen=true}else ctx.lineTo(p.x,p.y);
     }
     ctx.stroke();
@@ -1188,47 +1178,24 @@ function skierP(){
   const s=p.s,lift=P.jumpT>0?Math.sin(Math.PI*(1-P.jumpT/JUMP)):0;
   ctx.fillStyle='rgba(50,60,80,0.25)';
   ctx.beginPath();ctx.ellipse(p.x,p.y,(13-lift*4)*s,(5-lift*1.5)*s,0,0,7);ctx.fill();
-  drawFigure(p.x,p.y-lift*34*s,s,P.th,SAVE.hat,SAVE.wear,'ski');   // スノーボードは無効化
+  drawFigure(p.x,p.y-lift*34*s,s,P.th,SAVE.hat,SAVE.wear);
 }
 const WEARCOL={blue:'#2f6fd1',green:'#2e9b55',red:'#d63a34',white:'#f2f4f7',black:'#23262b',gold:'#d9a520'};
-function drawFigure(bx,by,s,th,hat,wear,board){
+function drawFigure(bx,by,s,th,hat,wear){
   const ux=Math.sin(th),uy=-Math.cos(th)*0.55;
   const nx=Math.cos(th),ny=Math.sin(th)*0.55;
   const lean=Math.sin(th)*5*s;
-  const sb=board==='snowboard';
-  // スノーボード：板は横向き、足は板の上で大きく開く
-  const bv=th+1.2,vx=Math.sin(bv),vy=-Math.cos(bv)*0.55,wx=Math.cos(bv),wy=Math.sin(bv)*0.55;
-  if(sb){
-    const L=17*s;
-    ctx.strokeStyle='#2c3d8f';ctx.lineWidth=6*s;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(bx-vx*L,by-vy*L);ctx.lineTo(bx+vx*L,by+vy*L);ctx.stroke();
-    ctx.strokeStyle='#f2c230';ctx.lineWidth=1.2*s;
-    ctx.beginPath();ctx.moveTo(bx-vx*L*0.8,by-vy*L*0.8);ctx.lineTo(bx+vx*L*0.8,by+vy*L*0.8);ctx.stroke();
-    // ビンディング
-    ctx.fillStyle='#222';
-    for(const k of[-9,9]){ctx.beginPath();ctx.arc(bx+vx*k*s,by+vy*k*s,2.2*s,0,7);ctx.fill()}
-    // 膝を曲げたガニ股の脚
-    const hx0=bx+lean*0.4,hy0=by-11*s;
-    ctx.strokeStyle='#26354a';ctx.lineWidth=4*s;ctx.lineCap='round';ctx.lineJoin='round';
-    for(const k of[-1,1]){
-      const fx=bx+vx*9*s*k,fy=by+vy*9*s*k,hx1=hx0+vx*2.5*s*k,hy1=hy0+vy*2.5*s*k;
-      const kx=(fx+hx1)/2+vx*3.5*s*k,ky=(fy+hy1)/2+vy*3.5*s*k-1*s;
-      ctx.beginPath();ctx.moveTo(fx,fy-1*s);ctx.lineTo(kx,ky);ctx.lineTo(hx1,hy1);ctx.stroke();
-    }
-    ctx.lineJoin='miter';
-  }else{
-    // スキー板
-    ctx.strokeStyle='#d23a3a';ctx.lineWidth=3.2*s;ctx.lineCap='round';
-    for(const k of[-4.5,4.5]){
-      ctx.beginPath();
-      ctx.moveTo(bx+nx*k*s-ux*12*s,by+ny*k*s-uy*12*s);
-      ctx.lineTo(bx+nx*k*s+ux*20*s,by+ny*k*s+uy*20*s);
-      ctx.stroke();
-    }
-    ctx.strokeStyle='#26354a';ctx.lineWidth=4*s;
-    ctx.beginPath();ctx.moveTo(bx-3*s,by);ctx.lineTo(bx-3*s+lean*0.4,by-10*s);
-    ctx.moveTo(bx+3*s,by);ctx.lineTo(bx+3*s+lean*0.4,by-10*s);ctx.stroke();
+  // スキー板
+  ctx.strokeStyle='#d23a3a';ctx.lineWidth=3.2*s;ctx.lineCap='round';
+  for(const k of[-4.5,4.5]){
+    ctx.beginPath();
+    ctx.moveTo(bx+nx*k*s-ux*12*s,by+ny*k*s-uy*12*s);
+    ctx.lineTo(bx+nx*k*s+ux*20*s,by+ny*k*s+uy*20*s);
+    ctx.stroke();
   }
+  ctx.strokeStyle='#26354a';ctx.lineWidth=4*s;
+  ctx.beginPath();ctx.moveTo(bx-3*s,by);ctx.lineTo(bx-3*s+lean*0.4,by-10*s);
+  ctx.moveTo(bx+3*s,by);ctx.lineTo(bx+3*s+lean*0.4,by-10*s);ctx.stroke();
   const tx=bx+lean*0.7,ty=by-17*s;
   if(wear==='rainbow'){
     const g=ctx.createLinearGradient(tx,ty-9*s,tx,ty+9*s);
@@ -1239,27 +1206,14 @@ function drawFigure(bx,by,s,th,hat,wear,board){
     g.addColorStop(0,'#fff2a8');g.addColorStop(0.45,'#d9a520');g.addColorStop(1,'#8a6410');
     ctx.fillStyle=g;
   }else ctx.fillStyle=WEARCOL[wear]||WEARCOL.blue;
-  ctx.beginPath();ctx.ellipse(tx,ty,(sb?6.5:7.5)*s,9*s,th*0.4+(sb?0.12:0),0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(tx,ty,7.5*s,9*s,th*0.4,0,7);ctx.fill();
   if(wear==='white'){ctx.strokeStyle='#9aa8b8';ctx.lineWidth=1*s;ctx.stroke()}
-  if(board==='snowboard'){
-    // 腕は板と同じ向きに広げる（前の腕は少し上、後ろの腕は少し下）
-    ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=3.2*s;ctx.lineCap='round';
-    const sx=bx+lean,sy=by-21*s;
-    const ends=[[sx+vx*15*s,sy+vy*15*s-3*s],[sx-vx*14*s,sy-vy*14*s+2*s]];
-    ctx.beginPath();
-    ctx.moveTo(sx+vx*4*s,sy+vy*4*s);ctx.lineTo(ends[0][0],ends[0][1]);
-    ctx.moveTo(sx-vx*4*s,sy-vy*4*s);ctx.lineTo(ends[1][0],ends[1][1]);
-    ctx.stroke();
-    ctx.fillStyle='#3d3d3d';
-    for(const [ex,ey] of ends){ctx.beginPath();ctx.arc(ex,ey,1.8*s,0,7);ctx.fill()}
-  }else{
   // ストック
-    ctx.strokeStyle='#444';ctx.lineWidth=1.5*s;
-    ctx.beginPath();
-    ctx.moveTo(bx+lean-7*s,by-16*s);ctx.lineTo(bx-12*s,by+2*s);
-    ctx.moveTo(bx+lean+7*s,by-16*s);ctx.lineTo(bx+12*s,by+2*s);
-    ctx.stroke();
-  }
+  ctx.strokeStyle='#444';ctx.lineWidth=1.5*s;
+  ctx.beginPath();
+  ctx.moveTo(bx+lean-7*s,by-16*s);ctx.lineTo(bx-12*s,by+2*s);
+  ctx.moveTo(bx+lean+7*s,by-16*s);ctx.lineTo(bx+12*s,by+2*s);
+  ctx.stroke();
   // 頭
   const hx=bx+lean,hy=by-28*s;
   ctx.fillStyle='#f0c070';ctx.beginPath();ctx.arc(hx,hy,4.6*s,0,7);ctx.fill();
@@ -1436,9 +1390,9 @@ function drawHUD(){
   // 傾きゲージ
   const gx=W/2,gy=H-16,gw=150;
   const zone=(a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(gx+a/REVERSE*gw/2,gy-5,(b-a)/REVERSE*gw/2,10)};
-  const noFall=!!MODES[mode].noFall;   // 通常モードは曲がりジャンプで転ばないので転倒の色分けはしない
+  const noFall=!!MODES[mode].noFall;   // 通常モードは曲がりジャンプで転ばないので色分けせず全部緑
   if(noFall){
-    zone(-REVERSE,-1.4,'#e0362c');zone(-1.4,1.4,'#5cb85c');zone(1.4,REVERSE,'#e0362c');
+    zone(-REVERSE,REVERSE,'#5cb85c');
   }else{
     zone(-REVERSE,-1.4,'#e0362c');zone(-1.4,-FALL_SURE,'#f0a040');zone(-FALL_SURE,-FALL_GREEN,'#f2d050');
     zone(-FALL_GREEN,FALL_GREEN,'#5cb85c');zone(FALL_GREEN,FALL_SURE,'#f2d050');zone(FALL_SURE,1.4,'#f0a040');zone(1.4,REVERSE,'#e0362c');
@@ -1446,7 +1400,7 @@ function drawHUD(){
   const mx=gx+clamp(P.th,-REVERSE,REVERSE)/REVERSE*gw/2;
   ctx.fillStyle=(P.turn&&!noFall)?'#e0362c':'#1b2a3a';ctx.fillRect(mx-2,gy-9,4,18);
   ctx.textAlign='center';ctx.font='10px sans-serif';ctx.fillStyle=hg;
-  ctx.fillText(noFall?'傾き（赤まで曲がると転ぶ）':'傾き（印が赤＝曲がり中、跳ぶと転ぶ）',gx,gy-12);
+  ctx.fillText(noFall?'バーを振り切ると転ぶ':'傾き（印が赤＝曲がり中、跳ぶと転ぶ）',gx,gy-12);
 }
 function panel(h){
   ctx.fillStyle='rgba(20,35,55,0.82)';
