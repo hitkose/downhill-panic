@@ -21,6 +21,8 @@ canvas{display:block;border-radius:8px;touch-action:none}
 #tools.show{display:flex}
 #modeb{position:absolute;left:8px;top:48px;display:none;padding:7px 12px;border:2px solid #cfe0f2;border-radius:10px;background:rgba(27,42,58,0.88);color:#fff;font-size:14px;cursor:pointer;font-family:inherit;z-index:5}
 #modeb.show{display:block}
+#timeb{position:absolute;right:8px;top:8px;display:none;padding:7px 12px;border:2px solid #ffd36a;border-radius:10px;background:rgba(27,42,58,0.88);color:#fff;font-size:14px;cursor:pointer;font-family:inherit;z-index:5}
+#timeb.show{display:block}
 #dbgp{position:absolute;left:8px;top:88px;display:none;flex-direction:column;gap:6px;padding:7px 10px;border-radius:10px;background:rgba(40,25,60,0.9);color:#fff;font-size:13px;z-index:5;border:2px solid #c39cff}
 #dbgp.show{display:flex}
 #dbgp.paused{top:152px}   /* 一時停止中は再開ボタンの下に出す */
@@ -155,6 +157,7 @@ canvas{display:block;border-radius:8px;touch-action:none}
   <div id="stage">
     <canvas id="c"></canvas>
     <button id="modeb"></button>
+    <button id="timeb"></button>
     <div id="dbgp">
       <div class="r"><span class="l">滞空時間 <b id="jv">0.43</b>秒</span><input type="range" id="jr" min="0.25" max="0.9" step="0.01"><button id="jreset">初期値</button></div>
       <div class="r"><span class="l">速度 ×<b id="sv">1.00</b></span><input type="range" id="sr" min="0.5" max="2" step="0.05"><button id="sreset">初期値</button></div>
@@ -857,6 +860,70 @@ function spawnObs(y){
   }
 }
 
+// ---------- 時間帯（日中・夕方・夜） ----------
+// sky：空のグラデーション（上→地平線）、mt：山（奥・手前）、fog：遠くのかすみ（地平線の色に合わせる）
+// tint：地面より下に重ねる色（乗算）
+// hud：プレイ中の文字色（上部は空に重なる：メイン・サブ、最後の1つは地面に重なる下部の傾きゲージ用）
+const TODS={
+  day:{name:'☀ 日中',sky:['#7fa9d6','#dbe8f4'],mt:['#a3b8cf','#8aa1ba'],fog:'225,235,246',tint:null,hud:['#1b2a3a','#4a5d72','#4a5d72']},
+  eve:{name:'🌇 夕方',sky:['#4a4f8c','#c9739a','#f7a65e','#ffd9a0'],mt:['#9a7fa8','#7a6690'],fog:'255,214,160',tint:'#ffd2ad',hud:['#fff6ea','#f6d9c8','#6a4a3e']},
+  night:{name:'🌙 夜',sky:['#070d24','#152450','#2b3f72'],mt:['#26355a','#1c2847'],fog:'43,63,114',tint:'#7484bd',hud:['#f2f6ff','#c8d4ea','#e2e9f7']},
+};
+const TOD_ORDER=['day','eve','night'];
+if(!TODS[SAVE.tod])SAVE.tod='day';
+const tod=()=>TODS[SAVE.tod];
+const timeb=document.getElementById('timeb');
+function renderTimeBtn(){timeb.textContent=tod().name+' ▸'}
+timeb.addEventListener('click',()=>{
+  if(state==='play'||state==='dying')return;
+  SAVE.tod=TOD_ORDER[(TOD_ORDER.indexOf(SAVE.tod)+1)%TOD_ORDER.length];saveData();renderTimeBtn();timeb.blur();
+});
+renderTimeBtn();
+
+// 夜：暗くする色の層を別キャンバスに作り、ヘッドライトが照らす範囲だけ抜いてから重ねる
+const lightCv=document.createElement('canvas');
+const BEAM_LEN=750,BEAM_ANG=0.3;   // ライトが届く距離（約75m）と広がり（片側・ラジアン）
+function drawNightTint(tint,y0){
+  if(lightCv.width!==cv.width||lightCv.height!==cv.height){lightCv.width=cv.width;lightCv.height=cv.height}
+  const lc=lightCv.getContext('2d');
+  lc.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+  lc.globalCompositeOperation='source-over';lc.clearRect(0,0,W,H);
+  lc.fillStyle=tint;lc.fillRect(0,y0,W,H-y0);
+  const a=proj(P.x,P.y);
+  if(a){
+    // 照らす範囲（地面上の扇形）を、広さを変えて3回抜く → 中心ほど明るく、縁はぼける
+    lc.globalCompositeOperation='destination-out';
+    const far=proj(P.x+Math.sin(P.th)*BEAM_LEN,P.y+Math.cos(P.th)*BEAM_LEN);
+    const R=far?Math.hypot(far.x-a.x,far.y-a.y)+20:300;
+    for(const [k,al] of[[1.25,0.3],[1,0.35],[0.6,0.35]]){
+      const g=lc.createRadialGradient(a.x,a.y,0,a.x,a.y,R);
+      g.addColorStop(0,'rgba(0,0,0,'+al+')');g.addColorStop(0.55,'rgba(0,0,0,'+al*0.75+')');g.addColorStop(1,'rgba(0,0,0,0)');
+      lc.fillStyle=g;lc.beginPath();lc.moveTo(a.x,a.y);
+      for(let i=0;i<=12;i++){
+        const an=P.th+BEAM_ANG*k*(i/6-1);
+        const p=proj(P.x+Math.sin(an)*BEAM_LEN,P.y+Math.cos(an)*BEAM_LEN)||far;
+        if(p)lc.lineTo(p.x,p.y);
+      }
+      lc.closePath();lc.fill();
+    }
+    // 足元も少しだけ明るく
+    const g=lc.createRadialGradient(a.x,a.y,0,a.x,a.y,40*a.s);
+    g.addColorStop(0,'rgba(0,0,0,0.5)');g.addColorStop(1,'rgba(0,0,0,0)');
+    lc.fillStyle=g;lc.fillRect(a.x-40*a.s,a.y-40*a.s,80*a.s,80*a.s);
+  }
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalCompositeOperation='multiply';ctx.drawImage(lightCv,0,0);
+  ctx.restore();
+  // 頭のライトの光
+  if(a){
+    const s=a.s,lift=P.jumpT>0?Math.sin(Math.PI*(1-P.jumpT/JUMP)):0;
+    const hx=a.x+Math.sin(P.th)*5*s,hy=a.y-lift*34*s-29*s;
+    const g=ctx.createRadialGradient(hx,hy,0,hx,hy,10*s);
+    g.addColorStop(0,'rgba(255,250,215,0.95)');g.addColorStop(1,'rgba(255,250,215,0)');
+    ctx.fillStyle=g;ctx.fillRect(hx-10*s,hy-10*s,20*s,20*s);
+  }
+}
+
 // ---------- 描画（遠近法・後方見下ろし視点） ----------
 const HOR_DEF=165;       // 地平線の高さ（大きいほど低い視点）
 const CAMC_DEF=270;      // カメラとスキーヤーの前後距離（大きいほど遠近がゆるい）
@@ -880,14 +947,37 @@ function proj(x,y){
   return {x:W/2+(x-camX)*s,y:HOR+CAMH*s,s,z};
 }
 function drawSky(){
-  const g=ctx.createLinearGradient(0,0,0,HOR);
-  g.addColorStop(0,'#7fa9d6');g.addColorStop(1,'#dbe8f4');
+  const T=tod(),g=ctx.createLinearGradient(0,0,0,HOR);
+  T.sky.forEach((c,i)=>g.addColorStop(i/(T.sky.length-1),c));
   ctx.fillStyle=g;ctx.fillRect(0,0,W,HOR+2);
   const off=-(camX-W/2)*0.15;
-  ctx.fillStyle='#a3b8cf';ctx.beginPath();ctx.moveTo(-40,HOR+2);
+  if(SAVE.tod==='night'){
+    // 星（またたく）と月
+    const tt=performance.now()/1000;
+    for(let i=0;i<70;i++){
+      const sy=hsh(i+300)*(HOR-15);
+      ctx.globalAlpha=(0.35+0.65*hsh(i+400))*(1-sy/HOR*0.6)*(0.75+0.25*Math.sin(tt*2+i));
+      ctx.fillStyle='#fff';ctx.fillRect(hsh(i+200)*W+off*0.3,sy,hsh(i+500)>0.85?2:1.2,hsh(i+500)>0.85?2:1.2);
+    }
+    ctx.globalAlpha=1;
+    const mx=W*0.56+off*0.5,my=HOR*0.42;   // 左上・右上のボタンと重ならない位置
+    const mg=ctx.createRadialGradient(mx,my,10,mx,my,46);
+    mg.addColorStop(0,'rgba(240,236,210,0.35)');mg.addColorStop(1,'rgba(240,236,210,0)');
+    ctx.fillStyle=mg;ctx.fillRect(mx-46,my-46,92,92);
+    ctx.fillStyle='#f4f0d8';ctx.beginPath();ctx.arc(mx,my,12,0,7);ctx.fill();
+    ctx.fillStyle='rgba(200,196,170,0.5)';ctx.beginPath();ctx.arc(mx-3,my+2,2.6,0,7);ctx.arc(mx+4,my-4,1.8,0,7);ctx.fill();
+  }else if(SAVE.tod==='eve'){
+    // 山の向こうに沈みかけの夕日
+    const sx=W*0.36+off*0.5,sy=HOR-52;
+    const sg=ctx.createRadialGradient(sx,sy,14,sx,sy,80);
+    sg.addColorStop(0,'rgba(255,190,110,0.6)');sg.addColorStop(1,'rgba(255,190,110,0)');
+    ctx.fillStyle=sg;ctx.fillRect(sx-80,sy-80,160,160);
+    ctx.fillStyle='#ffb067';ctx.beginPath();ctx.arc(sx,sy,18,0,7);ctx.fill();
+  }
+  ctx.fillStyle=T.mt[0];ctx.beginPath();ctx.moveTo(-40,HOR+2);
   for(let i=0;i<=14;i++){ctx.lineTo(-40+i*32+off,HOR-10-hsh(i+40)*60*(i%2?1:0.55))}
   ctx.lineTo(W+40,HOR+2);ctx.fill();
-  ctx.fillStyle='#8aa1ba';ctx.beginPath();ctx.moveTo(-40,HOR+2);
+  ctx.fillStyle=T.mt[1];ctx.beginPath();ctx.moveTo(-40,HOR+2);
   for(let i=0;i<=10;i++){ctx.lineTo(-40+i*45+off*1.6,HOR-5-hsh(i+90)*30*(i%2?1:0.4))}
   ctx.lineTo(W+40,HOR+2);ctx.fill();
 }
@@ -1271,10 +1361,20 @@ function draw(){
   }
   list.sort((a,b)=>b.z-a.z);
   for(const it of list)it.f();
+  // 時間帯の色味：地平線より下（地面・木・人・障害物）にまとめて乗算で重ねる。空より上には何も描かれない
+  const T=tod();
+  if(T.tint){
+    const y0=isFlat()?0:HOR;
+    if(SAVE.tod==='night')drawNightTint(T.tint,y0);
+    else{
+      ctx.globalCompositeOperation='multiply';ctx.fillStyle=T.tint;ctx.fillRect(0,y0,W,H-y0);
+      ctx.globalCompositeOperation='source-over';
+    }
+  }
   // 遠くをかすませる
   if(!isFlat()){
     const g=ctx.createLinearGradient(0,HOR,0,HOR+120);
-    g.addColorStop(0,'rgba(225,235,246,0.95)');g.addColorStop(1,'rgba(225,235,246,0)');
+    g.addColorStop(0,'rgba('+T.fog+',0.95)');g.addColorStop(1,'rgba('+T.fog+',0)');
     ctx.fillStyle=g;ctx.fillRect(0,HOR,W,120);
   }
   // 落石警告（後ろ＝画面下から来る）
@@ -1325,12 +1425,13 @@ function drawToast(){
 }
 function drawHUD(){
   if(state==='title'||state==='over')return;   // 結果画面では左上をヘルプボタンに譲る
-  ctx.textAlign='left';ctx.fillStyle='#1b2a3a';ctx.font='bold 22px sans-serif';
+  const [hc,hs,hg]=tod().hud;   // 時間帯に合わせた文字色
+  ctx.textAlign='left';ctx.fillStyle=hc;ctx.font='bold 22px sans-serif';
   ctx.fillText(score+' m',12,30);
-  ctx.textAlign='right';ctx.font='13px sans-serif';ctx.fillStyle='#4a5d72';
+  ctx.textAlign='right';ctx.font='13px sans-serif';ctx.fillStyle=hs;
   ctx.fillText(isDebug()?'DEBUG 滞空'+JUMP.toFixed(2)+'秒 ×'+(+SAVE.dbgSpd).toFixed(2)+(SAVE.dbgHit?' 判定ON':''):'BEST '+best+' m',W-12,26);
-  {ctx.fillStyle=MODES[mode].col==='#cfe0f2'?'#4a5d72':MODES[mode].col;ctx.font='bold 12px sans-serif';ctx.fillText(MODES[mode].name,W-12,44)}
-  ctx.textAlign='left';ctx.font='bold 13px sans-serif';ctx.fillStyle='#1b2a3a';
+  {ctx.fillStyle=MODES[mode].col==='#cfe0f2'?hs:MODES[mode].col;ctx.font='bold 12px sans-serif';ctx.fillText(MODES[mode].name,W-12,44)}
+  ctx.textAlign='left';ctx.font='bold 13px sans-serif';ctx.fillStyle=hc;
   ctx.fillText(Math.round((P.v||160)*0.18)+' km/h',12,50);
   // 傾きゲージ
   const gx=W/2,gy=H-16,gw=150;
@@ -1344,7 +1445,7 @@ function drawHUD(){
   }
   const mx=gx+clamp(P.th,-REVERSE,REVERSE)/REVERSE*gw/2;
   ctx.fillStyle=(P.turn&&!noFall)?'#e0362c':'#1b2a3a';ctx.fillRect(mx-2,gy-9,4,18);
-  ctx.textAlign='center';ctx.font='10px sans-serif';ctx.fillStyle='#4a5d72';
+  ctx.textAlign='center';ctx.font='10px sans-serif';ctx.fillStyle=hg;
   ctx.fillText(noFall?'傾き（赤まで曲がると転ぶ）':'傾き（印が赤＝曲がり中、跳ぶと転ぶ）',gx,gy-12);
 }
 function panel(h){
@@ -1379,7 +1480,7 @@ function drawOver(){
 let last=performance.now();
 function loop(now){
   const menu=(state==='title'||state==='over')&&!cfgOpen&&!helpOpen&&!achOpen&&!rankOpen;
-  tools.classList.toggle('show',menu);modeb.classList.toggle('show',menu);dbgp.classList.toggle('show',menu&&isDebug());skipb.classList.toggle('show',state==='play'&&isDebug()&&!paused);
+  tools.classList.toggle('show',menu);modeb.classList.toggle('show',menu);timeb.classList.toggle('show',menu);dbgp.classList.toggle('show',menu&&isDebug());skipb.classList.toggle('show',state==='play'&&isDebug()&&!paused);
   pauseb.classList.toggle('show',state==='play'&&isDebug());
   const canSend=state==='over'&&lastRun&&!lastRun.sent&&lastRun.score>0;
   rankb.classList.toggle('show',!!FIREBASE_CONFIG&&menu&&(state==='title'||canSend||(state==='over'&&overT>0.7)));
