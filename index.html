@@ -21,6 +21,8 @@ canvas{display:block;border-radius:8px;touch-action:none}
 #tools.show{display:flex}
 #modeb{position:absolute;left:8px;top:48px;display:none;padding:7px 12px;border:2px solid #cfe0f2;border-radius:10px;background:rgba(27,42,58,0.88);color:#fff;font-size:14px;cursor:pointer;font-family:inherit;z-index:5}
 #modeb.show{display:block}
+#chalb{position:absolute;left:8px;top:88px;display:none;padding:7px 12px;border:2px solid #ffd36a;border-radius:10px;background:rgba(27,42,58,0.88);color:#fff;font-size:14px;cursor:pointer;font-family:inherit;z-index:5;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chalb.show{display:block}
 #timeb{position:absolute;right:8px;top:8px;display:none;padding:7px 12px;border:2px solid #ffd36a;border-radius:10px;background:rgba(27,42,58,0.88);color:#fff;font-size:14px;cursor:pointer;font-family:inherit;z-index:5}
 #timeb.show{display:block}
 #dbgp{position:absolute;left:8px;top:88px;display:none;flex-direction:column;gap:6px;padding:7px 10px;border-radius:10px;background:rgba(40,25,60,0.9);color:#fff;font-size:13px;z-index:5;border:2px solid #c39cff}
@@ -49,16 +51,20 @@ canvas{display:block;border-radius:8px;touch-action:none}
 #ach .achl{list-style:none;padding:0;font-size:13px}
 #ach .achl li{padding:7px 8px;border-radius:8px;background:#26405a;margin-bottom:6px;line-height:1.45}
 #ach .achl li.lock{opacity:0.55}
+#ach .achl li.hid{background:#2c2846;border:1px dashed #8a7fc9}
+#ach .achl li.hidok{border:1px solid #c39cff}
+#ach .achl .bar{height:6px;border-radius:3px;background:#1b2a3a;margin-top:5px;overflow:hidden}
+#ach .achl .bar i{display:block;height:100%;background:#c39cff}
 #ach .achl b{color:#ffd36a}
 #ach .achl small{color:#b8cbe0}
-#ach,#help,#rank{position:fixed;inset:0;background:rgba(10,20,30,0.6);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
-#help[hidden],#ach[hidden],#rank[hidden]{display:none}
-#ach .box,#help .box,#rank .box{background:#1f3247;color:#fff;border-radius:16px;padding:20px 22px;max-width:380px;width:100%;max-height:90vh;overflow:auto}
-#ach h2,#help h2,#rank h2{font-size:20px;text-align:center;margin-bottom:12px}
+#ach,#help,#rank,#chal{position:fixed;inset:0;background:rgba(10,20,30,0.6);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+#help[hidden],#ach[hidden],#rank[hidden],#chal[hidden]{display:none}
+#ach .box,#help .box,#rank .box,#chal .box{background:#1f3247;color:#fff;border-radius:16px;padding:20px 22px;max-width:380px;width:100%;max-height:90vh;overflow:auto}
+#ach h2,#help h2,#rank h2,#chal h2{font-size:20px;text-align:center;margin-bottom:12px}
 #ach h3,#help h3,#rank h3{font-size:14px;color:#ffd36a;margin:12px 0 6px}
 #help ul{padding-left:1.2em;font-size:14px;line-height:1.7;color:#dbe8f4}
-#ach .row,#help .row,#rank .row{display:flex;justify-content:center;margin-top:16px}
-#ach .row button,#help .row button,#rank .row button{padding:9px 24px;border:none;border-radius:8px;background:#c0563f;color:#fff;font-size:14px;cursor:pointer;font-family:inherit}
+#ach .row,#help .row,#rank .row,#chal .row{display:flex;justify-content:center;margin-top:16px}
+#ach .row button,#help .row button,#rank .row button,#chal .row button{padding:9px 24px;border:none;border-radius:8px;background:#c0563f;color:#fff;font-size:14px;cursor:pointer;font-family:inherit}
 #rankb{position:absolute;left:50%;top:74%;transform:translateX(-50%);display:none;padding:8px 16px;border:2px solid #ffd36a;border-radius:10px;background:rgba(27,42,58,0.9);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;z-index:5;white-space:nowrap;touch-action:manipulation}
 #rankb.show{display:block}
 #rank .tabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
@@ -77,6 +83,12 @@ canvas{display:block;border-radius:8px;touch-action:none}
 #ranklist .n{width:2.2em;text-align:right;color:#ffd36a;font-weight:700}
 #ranklist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ranklist .sc{font-weight:700}
+#chal .cl{list-style:none;padding:0}
+#chal .cl button{display:block;width:100%;text-align:left;padding:9px 11px;margin-bottom:7px;border:2px solid #4c6d90;border-radius:10px;background:#26405a;color:#fff;font-size:13px;line-height:1.5;cursor:pointer;font-family:inherit}
+#chal .cl button.sel{border-color:#ffd36a;background:#3d4a2a}
+#chal .cl b{font-size:15px}
+#chal .cl small{color:#b8cbe0}
+#chal .cl .ok{color:#a8e07a;font-weight:700}
 #cfg{position:fixed;inset:0;background:rgba(10,20,30,0.6);display:flex;align-items:center;justify-content:center;z-index:10}
 #cfg[hidden]{display:none}
 #cfg .box{background:#1f3247;color:#fff;border-radius:16px;padding:22px 24px;min-width:340px}
@@ -123,15 +135,17 @@ canvas{display:block;border-radius:8px;touch-action:none}
     <li>曲がりすぎると転んでアウト</li>
     <li>倒木はジャンプで越える。連続することも</li>
     <li>切り株は高いのでジャンプでは越えられない</li>
-    <li>【達人モード】曲がっている最中に跳ぶと転ぶかも（傾きの印が赤のとき）</li>
+    <li>【レガシーモード】曲がっている最中に跳ぶと転ぶかも（傾きの印が赤のとき）</li>
   </ul>
-  <h3>モード（右上で切替）</h3>
+  <h3>モード（左上のボタンで切替）</h3>
   <ul>
-    <li>通常：曲がりながら跳んでも転ばない</li>
-    <li>達人：通常より速く、曲がりながら跳ぶと転ぶことがある</li>
+    <li>マラソン：速さが一定（通常モードの500m地点の速さ）。長く滑れる</li>
+    <li>通常：だんだん速くなる。曲がりながら跳んでも転ばない</li>
+    <li>レガシー：旧達人モード。通常より速く、曲がりながら跳ぶと転ぶことがある</li>
+    <li>チャレンジ：短いお題のコースをクリアする（ランキングなし）。お題は「📋 お題」ボタンで選ぶ</li>
     <li id="helpdbg">デバッグ：通常モードが基準。障害物に当たらない。倒木の前に跳ぶタイミングを表示（記録・実績なし）</li>
   </ul>
-  <p style="font-size:12px;color:#b8cbe0;margin-top:4px">最高記録はモードごとに別々です。プレイ中は Esc キーで一時停止できます。</p>
+  <p style="font-size:12px;color:#b8cbe0;margin-top:4px">最高記録とランキングはモードごとに別々です（チャレンジはお題ごとの最速タイム）。プレイ中は Esc キーで一時停止できます。</p>
   <h3>危険</h3>
   <ul>
     <li>後ろから落石が狙ってくる。矢印に変わったら向きが確定</li>
@@ -148,15 +162,21 @@ canvas{display:block;border-radius:8px;touch-action:none}
     <div id="rankmine"></div>
     <div class="f"><input id="rankname" maxlength="12" placeholder="名前（12文字まで）" autocomplete="nickname"><button id="ranksend" type="submit">登録</button></div>
   </form>
-  <div class="tabs"><button data-m="wakaba">通常</button><button data-m="normal">達人</button></div>
+  <div class="tabs"><button data-m="marathon">マラソン</button><button data-m="wakaba">通常</button><button data-m="normal">レガシー</button></div>
   <div id="rankmsg"></div>
   <ol id="ranklist"></ol>
   <div class="row"><button id="rankclose">閉じる</button></div>
+</div></div>
+<div id="chal" hidden><div class="box">
+  <h2>📋 チャレンジのお題</h2>
+  <ul id="challist" class="cl"></ul>
+  <div class="row"><button id="chalclose">閉じる</button></div>
 </div></div>
 <div id="wrap">
   <div id="stage">
     <canvas id="c"></canvas>
     <button id="modeb"></button>
+    <button id="chalb"></button>
     <button id="timeb"></button>
     <div id="dbgp">
       <div class="r"><span class="l">滞空時間 <b id="jv">0.43</b>秒</span><input type="range" id="jr" min="0.25" max="0.9" step="0.01"><button id="jreset">初期値</button></div>
@@ -232,7 +252,7 @@ bindBtn('bl','l');bindBtn('br','r');bindBtn('bj','j');
 cv.addEventListener('pointerdown',e=>{e.preventDefault();action(false)});
 // ---------- キーコンフィグ（PC） ----------
 const isPC=matchMedia('(hover:hover) and (pointer:fine)').matches;
-const VERSION='v0.1 プレリリース';
+const VERSION='v0.2 プレリリース';
 const DEFKEYS={l:['ArrowLeft','KeyA'],r:['ArrowRight','KeyD'],j:['Space','ArrowUp']};
 let KB=JSON.parse(JSON.stringify(DEFKEYS));
 try{const v=JSON.parse(localStorage.getItem('dhp_keys'));if(v&&v.l&&v.r&&v.j)KB=v}catch(e){}
@@ -286,7 +306,7 @@ function closeHelp(){helpOpen=false;help.hidden=true}
 document.getElementById('helpb').addEventListener('click',openHelp);
 const modeb=document.getElementById('modeb');
 function renderModeBtn(){modeb.textContent='モード：'+MODES[mode].name+' ▸';modeb.style.borderColor=MODES[mode].col}
-function setMode(m){mode=m;SAVE.mode=mode;saveData();loadBest();newRec=false;renderModeBtn()}
+function setMode(m){mode=m;SAVE.mode=mode;saveData();loadBest();newRec=false;renderModeBtn();if(typeof renderChalBtn==='function')renderChalBtn()}
 // クリックで切替／2秒長押しで隠しデバッグモード
 let lpTimer=null,lpFired=false;
 modeb.addEventListener('pointerdown',()=>{
@@ -353,7 +373,7 @@ jr.addEventListener('input',()=>{SAVE.dbgJump=+jr.value;saveData();renderDbg()})
 jr.addEventListener('change',()=>jr.blur());
 document.getElementById('jreset').addEventListener('click',()=>{SAVE.dbgJump=JUMP_BASE;saveData();renderDbg()});
 // ---------- オンラインランキング ----------
-const RANK_MODES=['wakaba','normal'];
+const RANK_MODES=['marathon','wakaba','normal'];   // チャレンジはランキングなし
 const rankEl=document.getElementById('rank'),rankb=document.getElementById('rankb'),rankform=document.getElementById('rankform');
 const rankname=document.getElementById('rankname'),ranksend=document.getElementById('ranksend'),rankmsg=document.getElementById('rankmsg'),ranklist=document.getElementById('ranklist');
 let rankOpen=false,rankTab='wakaba',rankMine=null,fb=null;
@@ -457,12 +477,19 @@ function renderAch(){
   };
   mk(document.getElementById('hatlist'),HATS,'hat');
   mk(document.getElementById('wearlist'),WEARS,'wear');
-  document.getElementById('achcount').textContent='実績 '+SAVE.ach.length+' / '+ACH.length;
+  document.getElementById('achcount').textContent='実績 '+SAVE.ach.length+' / '+ACH.length+'（うち隠し実績 '+ACH.filter(a=>a.hidden&&has(a.id)).length+' / '+ACH.filter(a=>a.hidden).length+'）';
   const ul=document.getElementById('achlist');ul.innerHTML='';
   for(const a of ACH){
     const li=document.createElement('li'),ok=has(a.id);
-    if(!ok)li.className='lock';
-    li.innerHTML=(ok?'✅ ':'🔒 ')+'<b>'+a.name+'</b><br>'+a.desc+'<br><small>ごほうび：'+rewardText(a)+'</small>';
+    if(a.hidden&&!ok){
+      // 隠し実績：解放されるまで名前・条件・ごほうびを伏せ、達成率だけを出す
+      const pc=Math.min(99,Math.floor(Math.max(0,HPROG[a.id]())*100));
+      li.className='lock hid';
+      li.innerHTML='🔒 <b>？？？</b>　<small>隠し実績</small><br>達成率 '+pc+'%<div class="bar"><i style="width:'+pc+'%"></i></div>';
+    }else{
+      if(!ok)li.className='lock';else if(a.hidden)li.className='hidok';
+      li.innerHTML=(ok?'✅ ':'🔒 ')+(a.hidden?'✨ ':'')+'<b>'+a.name+'</b>'+(a.hidden?'　<small>隠し実績</small>':'')+'<br>'+a.desc+'<br><small>ごほうび：'+rewardText(a)+'</small>';
+    }
     ul.appendChild(li);
   }
   drawPreview();
@@ -485,6 +512,7 @@ addEventListener('keydown',e=>{
   if(paused)return;
   if(rankOpen){if(e.code==='Escape'){e.preventDefault();closeRank()}return}
   if(achOpen){e.preventDefault();if(e.code==='Escape')closeAch();return}
+  if(chalOpen){e.preventDefault();if(e.code==='Escape')closeChal();return}
   if(helpOpen){e.preventDefault();if(e.code==='Escape'||actOf(e.code)==='j')closeHelp();return}
   if(cfgOpen){
     e.preventDefault();
@@ -510,7 +538,7 @@ addEventListener('blur',()=>{keys.l=keys.r=false});
 
 function action(isJump){
   if(paused)return;
-  if(cfgOpen||helpOpen||achOpen||rankOpen)return;
+  if(cfgOpen||helpOpen||achOpen||rankOpen||chalOpen)return;
   if(state==='title'){start();return}
   if(state==='over'){if(overT>0.7)start();return}
   if(state==='play'&&isJump)doJump();
@@ -519,7 +547,7 @@ function action(isJump){
 // ---------- コース ----------
 function edges(y){
   const d=Math.max(0,y);
-  const hw=Math.max(88,150-d*0.0035);
+  const hw=CH()&&CH().narrow?64:Math.max(88,150-d*0.0035);   // けもの道のお題は道幅がとても狭い
   const A=Math.min(48,6+d*0.0025);
   const cx=W/2+A*0.5*Math.sin(d*0.0023+0.7);
   let l=cx-hw+A*(Math.sin(d*0.0041)*0.7+Math.sin(d*0.0113+1.3)*0.3);
@@ -550,9 +578,16 @@ function edges(y){
 function hsh(i){const s=Math.sin(i*127.1+31.7)*43758.5453;return s-Math.floor(s)}
 const rand=(a,b)=>a+Math.random()*(b-a);
 // 難易度 0→1（0m→2000mで最大）
-const diff=y=>Math.min(1,Math.max(0,y)/20000);
+// チャレンジはお題ごとの一定の難易度
+const diff=y=>CH()?CH().f:Math.min(1,Math.max(0,y)/20000);
 // 速度：500m前後までは伸びて、そこからはゆるやかに上がり続ける
-const speedAt=y=>{const m=Math.max(0,y)/10;return Math.min(460,160+200*(1-Math.exp(-m/500))+0.03*Math.max(0,m-500))*modeSpd()};
+// マラソンは通常モードの500m地点の速さで一定、チャレンジはお題ごとの一定の速さ
+const baseSpd=m=>Math.min(460,160+200*(1-Math.exp(-m/500))+0.03*Math.max(0,m-500));
+const speedAt=y=>{
+  if(mode==='marathon')return baseSpd(500)*MODES.wakaba.spd;
+  if(CH())return CH().spd;
+  return baseSpd(Math.max(0,y)/10)*modeSpd();
+};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // ---------- 実績・着せ替え ----------
@@ -569,12 +604,42 @@ const ACH=[
   {id:'reverse',name:'後ろ向きの美学',desc:'曲がりすぎて転ぶ',reward:['wear','black']},
   {id:'jumpfall',name:'華麗なる転倒',desc:'曲がりながら跳んで転ぶ',reward:['hat','tophat']},
   {id:'alldeath',name:'理不尽コンプリート',desc:'7種類すべての終わり方を経験する',reward:['wear','rainbow']},
+  {id:'combo5',name:'連続ジャンプ',desc:'着地と同時に跳ぶ連続ジャンプを5回つなげる',reward:['hat','knit_green']},
+  {id:'logs30',name:'ハードル王',desc:'1回のプレイで倒木を30本跳び越える',reward:['wear','purple']},
+  {id:'rockrow3',name:'連鎖崩壊',desc:'落石を3個続けて砕かせる（間に1個もかわさずに）',reward:['hat','knit_pink']},
+  {id:'m3000',name:'鉄人',desc:'3000mに到達する',reward:['wear','orange']},
+  {id:'mara1500',name:'マラソンランナー',desc:'マラソンモードで1500mに到達する',reward:['wear','navy']},
+  {id:'leg1000',name:'レガシーの証',desc:'レガシーモードで1000mに到達する',reward:['wear','silver']},
+  {id:'plays50',name:'常連さん',desc:'50回プレイする',reward:['wear','pink']},
+  {id:'chal1',name:'お題クリア',desc:'チャレンジのお題を1つクリアする',reward:['hat','knit_white']},
+  {id:'chalall',name:'お題マスター',desc:'チャレンジのお題をすべてクリアする',reward:['hat','goggles']},
+  // 隠し実績：解放されるまで名前と条件を伏せ、達成率だけを表示する
+  {id:'h_straight',hidden:true,name:'まっすぐ一筋',desc:'1回も曲がらずに150m滑る',reward:['hat','halo']},
+  {id:'h_air',hidden:true,name:'空中散歩',desc:'1回のプレイで合計20秒以上空中にいる',reward:['wear','sky']},
+  {id:'h_graze',hidden:true,name:'紙一重',desc:'落石をすれすれでかわす（通算10回）',reward:['wear','olive']},
+  {id:'h_night',hidden:true,name:'夜通し',desc:'夜の時間帯で1000mに到達する',reward:['hat','knit_navy']},
+  {id:'h_fall10',hidden:true,name:'七転び八起き',desc:'転んで終わる（通算10回）',reward:['wear','mint']},
+  {id:'h_plays100',hidden:true,name:'雪山の住人',desc:'100回プレイする',reward:['hat','santa']},
 ];
-const HATS={knit_red:'赤ニット',knit_blue:'青ニット',knit_yellow:'黄ニット',helmet:'ヘルメット',crown:'王冠',antler:'鹿の角',tophat:'シルクハット'};
-const WEARS={blue:'青',green:'緑',red:'赤',white:'白',black:'黒',gold:'金',rainbow:'虹'};
+// 隠し実績の達成率（0〜1）
+const HPROG={
+  h_straight:()=>SAVE.prog.straight/150,
+  h_air:()=>SAVE.prog.air/20,
+  h_graze:()=>SAVE.prog.graze/10,
+  h_night:()=>SAVE.prog.night/1000,
+  h_fall10:()=>SAVE.prog.falls/10,
+  h_plays100:()=>SAVE.plays/100,
+};
+const HATS={knit_red:'赤ニット',knit_blue:'青ニット',knit_yellow:'黄ニット',helmet:'ヘルメット',crown:'王冠',antler:'鹿の角',tophat:'シルクハット',
+  knit_green:'緑ニット',knit_pink:'桃ニット',knit_white:'白ニット',goggles:'ゴーグル',halo:'天使の輪',knit_navy:'紺ニット',santa:'サンタ帽'};
+const WEARS={blue:'青',green:'緑',red:'赤',white:'白',black:'黒',gold:'金',rainbow:'虹',
+  purple:'紫',orange:'橙',navy:'紺',silver:'銀',pink:'桃',sky:'空色',olive:'オリーブ',mint:'ミント'};
 const DEATHS=['tree','log','stump','rock','reverse','jumpfall','deer'];
 let SAVE={ach:[],deaths:[],plays:0,hat:'knit_red',wear:'blue',mode:'wakaba'};
 try{const v=JSON.parse(localStorage.getItem('dhp_save'));if(v)SAVE=Object.assign(SAVE,v)}catch(e){}
+// 隠し実績の進み具合（通算・自己最高）と、チャレンジのクリア記録（お題ごとの最速タイム・秒）
+SAVE.prog=Object.assign({straight:0,air:0,graze:0,night:0,falls:0},SAVE.prog||{});
+if(!SAVE.chalBest||typeof SAVE.chalBest!=='object')SAVE.chalBest={};
 function saveData(){try{localStorage.setItem('dhp_save',JSON.stringify(SAVE))}catch(e){}}
 const has=id=>SAVE.ach.includes(id);
 function owned(kind,key){
@@ -584,12 +649,31 @@ function owned(kind,key){
 }
 // ---------- モード ----------
 const MODES={
-  // 内部キーはそのまま、表示名を変更（旧わかば→通常、旧通常→達人）
+  // 内部キー（記録・ランキングの保存名）はそのまま、表示名を変更（旧わかば→通常、旧通常→達人→レガシー）
+  marathon:{name:'マラソン',spd:0.75,noFall:true,col:'#7fd6a0'},   // 速さは speedAt で一定にする
   wakaba:{name:'通常',spd:0.75,noFall:true,col:'#cfe0f2'},
-  normal:{name:'達人',spd:1,col:'#ff8a5c'},
+  normal:{name:'レガシー',spd:1,col:'#ff8a5c'},
+  challenge:{name:'チャレンジ',spd:1,noFall:true,col:'#ffd36a',chal:true},
   debug:{name:'デバッグ',spd:0.75,noFall:true,debug:true,col:'#c39cff'},   // 通常モードが基準（速度×1.00＝通常の速さ）
 };
-const MODE_ORDER=['wakaba','normal','debug'];
+const MODE_ORDER=['marathon','wakaba','normal','challenge','debug'];
+// ---------- チャレンジ（お題） ----------
+// goal: ゴールの距離(m)、spd: 一定の速さ(px/秒)、f: 障害物の多さ(0〜1)
+// logFrom: 倒木が出始める距離(m)、logP: 障害物のうち倒木の割合、partial: 道の片側だけの倒木だけ
+// chain: 倒木の連続 {from:距離(m), p:確率}、rockFrom: 落石が来始める距離(m)、maxRocks: 同時に来る落石の数
+// deerFrom: 鹿が出始める距離(m)、deerK: 鹿の間隔の倍率（小さいほど多い）、narrow: 道幅が狭い、noJump: 跳ぶと失敗
+const CHALS=[
+  {id:'c_logs',name:'ハードル走',desc:'倒木が次々に現れる。300mまで跳び続けろ',goal:300,spd:230,f:0.6,logFrom:20,logP:0.85,chain:{from:60,p:0.3}},
+  {id:'c_rock',name:'落石注意',desc:'スタート直後から落石が狙ってくる。300mまで逃げきれ',goal:300,spd:230,f:0.35,rockFrom:15,maxRocks:2},
+  {id:'c_deer',name:'鹿の森',desc:'鹿がひっきりなしに横切る。300m先のゴールを目指せ',goal:300,spd:220,f:0.25,deerFrom:15,deerK:0.45},
+  {id:'c_narrow',name:'けもの道',desc:'道幅がとても狭い。250mまで木に触れずに滑れ',goal:250,spd:200,f:0.2,narrow:true},
+  {id:'c_nojump',name:'ジャンプ禁止',desc:'一度も跳ばずに300m。倒木は横から回り込もう',goal:300,spd:215,f:0.45,logFrom:20,logP:0.6,partial:true,noJump:true},
+  {id:'c_speed',name:'スピードスター',desc:'とんでもない速さで200m。曲がりすぎに注意',goal:200,spd:420,f:0.3},
+  {id:'c_final',name:'総仕上げ',desc:'倒木の連続・落石・鹿。500mを走り抜け',goal:500,spd:260,f:0.7,logFrom:20,chain:{from:100,p:0.2},rockFrom:50,maxRocks:2,deerFrom:120,deerK:0.7},
+];
+if(!CHALS.some(c=>c.id===SAVE.chal))SAVE.chal=CHALS[0].id;
+const CH=()=>MODES[mode]&&MODES[mode].chal?CHALS.find(c=>c.id===SAVE.chal):null;
+const chalDone=id=>typeof SAVE.chalBest[id]==='number';
 let debugUnlocked=!DEBUG_HIDDEN;
 const modeOrder=()=>debugUnlocked?MODE_ORDER:MODE_ORDER.filter(m=>m!=='debug');
 let mode=MODES[SAVE.mode]&&modeOrder().includes(SAVE.mode)?SAVE.mode:'wakaba';
@@ -602,7 +686,7 @@ const isDebug=()=>!!MODES[mode].debug;
 const noHit=()=>isDebug()&&!SAVE.dbgHit;   // デバッグで当たり判定オフ
 const modeSpd=()=>isDebug()?MODES.debug.spd*SAVE.dbgSpd:MODES[mode].spd;
 const bestKey=m=>m==='normal'?'dhp_best':'dhp_best_'+m;
-function loadBest(){best=0;if(isDebug())return;try{best=+localStorage.getItem(bestKey(mode))||0}catch(e){}}
+function loadBest(){best=0;if(isDebug()||CH())return;try{best=+localStorage.getItem(bestKey(mode))||0}catch(e){}}
 loadBest();
 renderModeBtn();
 renderDbg();
@@ -611,10 +695,48 @@ function unlock(id){
   if(has(id)||isDebug())return;   // デバッグでは実績なし
   const a=ACH.find(x=>x.id===id);if(!a)return;
   SAVE.ach.push(id);saveData();
-  toasts.push({a,t:2.8});runNew.push(a);
+  toasts.push({a,t:2.8,title:(a.hidden?'✨ 隠し実績解除：':'🏆 実績解除：')+a.name});runNew.push(a);
 }
 function rewardText(a){return (a.reward[0]==='hat'?'帽子「'+HATS[a.reward[1]]:'ウェア「'+WEARS[a.reward[1]])+'」'}
-let run={logs:0,rocks:0,deer:0};
+// 隠し実績の進み具合を記録して、条件を満たしたら解放する（デバッグでは数えない）
+function progMax(k,v){if(isDebug())return;if(v>SAVE.prog[k]){SAVE.prog[k]=v}}
+function checkHidden(){for(const a of ACH)if(a.hidden&&!has(a.id)&&HPROG[a.id]()>=1)unlock(a.id)}
+
+// ---------- チャレンジの画面 ----------
+const chalb=document.getElementById('chalb'),chalEl=document.getElementById('chal');
+let chalOpen=false;
+function renderChalBtn(){const c=CHALS.find(x=>x.id===SAVE.chal);chalb.textContent='📋 お題：'+c.name+(chalDone(c.id)?' ✅':'')+' ▸'}
+function renderChal(){
+  const ul=document.getElementById('challist');ul.innerHTML='';
+  CHALS.forEach((c,i)=>{
+    const li=document.createElement('li'),b=document.createElement('button');
+    if(c.id===SAVE.chal)b.className='sel';
+    b.innerHTML='<b>'+(i+1)+'. '+c.name+'</b>　'+(chalDone(c.id)?'<span class="ok">✅ クリア '+SAVE.chalBest[c.id].toFixed(1)+'秒</span>':'<small>未クリア</small>')+'<br><small>'+c.desc+'</small>';
+    b.onclick=()=>{SAVE.chal=c.id;saveData();renderChalBtn();closeChal()};
+    li.appendChild(b);ul.appendChild(li);
+  });
+}
+function openChal(){if(state==='play'||state==='dying')return;chalOpen=true;keys.l=keys.r=false;renderChal();chalEl.hidden=false}
+function closeChal(){chalOpen=false;chalEl.hidden=true;if(document.activeElement)document.activeElement.blur()}
+chalb.addEventListener('click',openChal);
+document.getElementById('chalclose').addEventListener('click',closeChal);
+chalEl.addEventListener('pointerdown',e=>{if(e.target===chalEl)closeChal()});
+renderChalBtn();
+// お題のゴールに着いた
+function clearChal(){
+  if(state!=='play')return;
+  const c=CH(),time=t;
+  state='over';overT=0;reason='clear';chalTime=time;chalNewBest=false;lastRun=null;
+  if(isDebug())return;
+  if(!chalDone(c.id)||time<SAVE.chalBest[c.id]){SAVE.chalBest[c.id]=time;chalNewBest=true}
+  SAVE.plays++;saveData();
+  unlock('first');unlock('chal1');
+  if(CHALS.every(x=>chalDone(x.id)))unlock('chalall');
+  if(SAVE.plays>=50)unlock('plays50');
+  checkHidden();renderChalBtn();
+}
+let chalTime=0,chalNewBest=false;
+let run={logs:0,rocks:0,deer:0,combo:0,rockRow:0,st:0,air:0};
 let lastRun=null;   // ランキング登録用：直前のプレイ（モード・距離・登録済みか）
 
 // ---------- 状態 ----------
@@ -623,7 +745,7 @@ function reset(){
   lastRun=null;
   P={x:W/2,y:0,v:160,th:0,turn:0,jumpT:0,willFall:false};
   camY=-H*0.32;obs=[];nextObsY=650;rocks=[];rockTimer=rand(2,5);deers=[];deerTimer=rand(1,3);
-  paused=false;hist=[];trail=[];t=0;run={logs:0,rocks:0,deer:0};runNew=[];deadT=0;overT=0;reason='';newRec=false;score=0;spray=[];
+  paused=false;hist=[];trail=[];t=0;run={logs:0,rocks:0,deer:0,combo:0,rockRow:0,st:0,stBest:0,air:0};runNew=[];deadT=0;overT=0;reason='';newRec=false;score=0;spray=[];
 }
 function start(){JUMP=isDebug()?SAVE.dbgJump:JUMP_BASE;reset();seed=Math.floor(Math.random()*997)*11;state='play'}
 reset();
@@ -631,6 +753,7 @@ reset();
 function doJump(){
   // 着地直前の入力は受け付けて、着地と同時にもう一度跳ぶ
   if(P.jumpT>0){if(P.jumpT<=JUMP_BUFFER)P.bufJump=true;return}
+  if(CH()&&CH().noJump){die('nojump');return}   // ジャンプ禁止のお題
   const a=Math.abs(P.th);
   // 曲がっている最中（遅延後の実際の操作が効いている間）だけ判定。斜め直進は安全
   // 理不尽：曲がり中のジャンプはバランスを崩す（浅いと確率、深いと確定）
@@ -646,22 +769,28 @@ const REASONS={
   rock:'落石に潰された…',
   deer:'鹿と衝突！',
   reverse:'転んでしまった…',
-  jumpfall:'曲がりながら跳んで\nバランスを崩した！'
+  jumpfall:'曲がりながら跳んで\nバランスを崩した！',
+  nojump:'跳んでしまった…\n（ジャンプ禁止のお題）',
+  clear:'ゴール！'
 };
 function die(r){
   if(state!=='play')return;
   state='dying';deadT=0.9;reason=r;
-  if(isDebug())return;   // デバッグは記録しない
-  lastRun={mode,score,sent:false};
-  if(score>best){best=score;newRec=true;try{localStorage.setItem(bestKey(mode),best)}catch(e){}}
+  if(isDebug()){lastRun=null;return}   // デバッグは記録しない
+  lastRun=RANK_MODES.includes(mode)?{mode,score,sent:false}:null;   // ランキングに登録できるモードだけ
+  if(!CH()&&score>best){best=score;newRec=true;try{localStorage.setItem(bestKey(mode),best)}catch(e){}}
   SAVE.plays++;
-  if(!SAVE.deaths.includes(r))SAVE.deaths.push(r);
+  if(DEATHS.includes(r)&&!SAVE.deaths.includes(r))SAVE.deaths.push(r);
+  if(r==='reverse'||r==='jumpfall')SAVE.prog.falls++;
+  progMax('straight',run.stBest||0);progMax('air',run.air);if(SAVE.tod==='night')progMax('night',score);
   saveData();
   unlock('first');
   if(r==='deer')unlock('deerhit');
   if(r==='reverse')unlock('reverse');
   if(r==='jumpfall')unlock('jumpfall');
   if(DEATHS.every(d=>SAVE.deaths.includes(d)))unlock('alldeath');
+  if(SAVE.plays>=50)unlock('plays50');
+  saveData();checkHidden();
 }
 
 // ---------- 更新 ----------
@@ -689,14 +818,29 @@ function update(dt){
   camY=P.y-H*0.32;
   score=Math.max(score,Math.floor(P.y/10));
   if(score>=100)unlock('m100');if(score>=500)unlock('m500');
-  if(score>=1000)unlock('m1000');if(score>=2000)unlock('m2000');
+  if(score>=1000)unlock('m1000');if(score>=2000)unlock('m2000');if(score>=3000)unlock('m3000');
+  if(mode==='marathon'&&score>=1500)unlock('mara1500');
+  if(mode==='normal'&&score>=1000)unlock('leg1000');
+  // 隠し実績：曲がらずに滑った距離・夜の距離（条件を満たした瞬間に解放）
+  if(P.turn!==0)run.st=P.y;
+  run.stBest=Math.max(run.stBest||0,Math.floor((P.y-run.st)/10));
+  if(!isDebug()){
+    if(run.stBest>=150)unlock('h_straight');
+    if(SAVE.tod==='night'&&score>=1000)unlock('h_night');
+  }
+  if(CH()&&score>=CH().goal){clearChal();return}
 
   if(Math.abs(P.th)>REVERSE){die('reverse');return}
 
   const air=P.jumpT>0;
   if(air){
-    P.jumpT-=dt;
-    if(P.jumpT<=0){P.jumpT=0;if(P.willFall){die('jumpfall');return}if(P.bufJump){P.bufJump=false;doJump()}}
+    P.jumpT-=dt;run.air+=dt;
+    if(!isDebug()&&run.air>=20)unlock('h_air');
+    if(P.jumpT<=0){P.jumpT=0;if(P.willFall){die('jumpfall');return}
+      // 着地と同時に跳び直したら連続ジャンプ
+      if(P.bufJump){P.bufJump=false;run.combo=(run.combo||1)+1;if(run.combo>=5)unlock('combo5');doJump();if(state!=='play')return}
+      else run.combo=0;
+    }
   }
 
   // 雪しぶき
@@ -716,9 +860,10 @@ function update(dt){
 
   // 障害物の生成
   while(nextObsY<P.y+2300){
-    const f=diff(nextObsY);
+    const f=diff(nextObsY),C=CH();
     // ときどき倒木が連続（着地してすぐ次を跳ぶ必要がある間隔）
-    if(nextObsY>3000&&Math.random()<0.06+0.07*f){
+    const chain=C?(C.chain&&!C.noJump?C.chain:null):{from:300,p:0.06+0.07*f};
+    if(chain&&nextObsY>chain.from*10&&Math.random()<chain.p){
       const n=2+Math.floor(Math.random()*(1+f*2.5));   // 2〜4本
       let y=nextObsY;
       for(let i=0;i<n;i++){
@@ -736,7 +881,7 @@ function update(dt){
     if(o.type==='log'){
       if(prevY<o.y&&P.y>=o.y&&P.x>o.x1-4&&P.x<o.x2+4){
         if(!air&&!noHit()){die('log');return}
-        if(++run.logs>=10)unlock('logs10');
+        ++run.logs;if(run.logs>=10)unlock('logs10');if(run.logs>=30)unlock('logs30');
       }
     }else{
       if(!noHit()&&Math.hypot(P.x-o.x,P.y-o.y)<o.r+6){die('stump');return}
@@ -746,9 +891,11 @@ function update(dt){
 
   // 後ろから転がる岩
   if(updateDeer(dt))return;
-  const maxRocks=1+(P.y>7000?1:0)+(P.y>14000?1:0);   // 700mで2個、1400mで3個まで同時に
+  const C=CH();
+  const maxRocks=C?(C.maxRocks||1):1+(P.y>7000?1:0)+(P.y>14000?1:0);   // 700mで2個、1400mで3個まで同時に
+  const rockFrom=C?(C.rockFrom!=null?C.rockFrom*10:Infinity):1200;   // お題では指定がなければ落石なし
   const active=rocks.filter(r=>!r.broken&&r.y<P.y+100).length;   // 追い越した岩は数えない
-  if(P.y>1200&&active<maxRocks){
+  if(P.y>rockFrom&&active<maxRocks){
     rockTimer-=dt;
     if(rockTimer<=0){
       const off=active?rand(-45,45):0;
@@ -787,9 +934,17 @@ function update(dt){
     if(hit){
       rock.broken=true;rock.debris=[];
       if(++run.rocks>=5)unlock('rock5');
+      if(++run.rockRow>=3)unlock('rockrow3');
       for(let i=0;i<10;i++)rock.debris.push({x:rock.x,y:rock.y,vx:rand(-90,90),vy:rs*rand(0.3,0.9),h:20,vh:rand(80,220),r:rand(3,7)});
     }else{
-      if(!noHit()&&Math.hypot(rock.x-P.x,rock.y-P.y)<26){die('rock');return}
+      const rd=Math.hypot(rock.x-P.x,rock.y-P.y);
+      if(!noHit()&&rd<26){die('rock');return}
+      // 横を通り過ぎた落石：連続で砕かせた数はリセット。すれすれ（48px未満）なら「紙一重」を数える
+      if(Math.abs(rock.y-P.y)<40)rock.minD=Math.min(rock.minD??1e9,rd);
+      if(!rock.passed&&rock.y>P.y+40){
+        rock.passed=true;run.rockRow=0;
+        if(!isDebug()&&rock.minD<48){SAVE.prog.graze++;saveData();if(SAVE.prog.graze>=10)unlock('h_graze')}
+      }
       if(rock.y>P.y+2300)rock.dead=true;
     }
   }
@@ -797,7 +952,8 @@ function update(dt){
   rocks=rocks.filter(r=>!r.dead);
 }
 function updateDeer(dt){
-  if(P.y>8000){   // 800mから
+  const C=CH(),deerFrom=C?(C.deerFrom!=null?C.deerFrom*10:Infinity):8000;   // 800mから（お題では指定どおり）
+  if(P.y>deerFrom){
     deerTimer-=dt;
     if(deerTimer<=0){
       const y=P.y+rand(550,900),e=edges(y),dir=Math.random()<0.5?1:-1;
@@ -808,7 +964,7 @@ function updateDeer(dt){
       else{
         deers.push({x:dir>0?e.l-40:e.r+40,y,vx:dir*rand(80,130),t:0,wait:0,checked:false,
           mid:e.l+(e.r-e.l)*rand(0.3,0.7)});
-        deerTimer=rand(2.5,6)*(1.2-0.5*diff(P.y));
+        deerTimer=rand(2.5,6)*(1.2-0.5*diff(P.y))*(C&&C.deerK||1);
       }
     }
   }
@@ -832,8 +988,9 @@ function updateDeer(dt){
 function spawnObs(y){
   const e=edges(y),w=e.r-e.l;
   const f=diff(y);
-  if(Math.random()<0.35+0.2*f&&y>900){
-    if(Math.random()<0.45){
+  const C=CH(),logFrom=C&&C.logFrom!=null?C.logFrom*10:900,logP=C&&C.logP!=null?C.logP:0.35+0.2*f;
+  if(Math.random()<logP&&y>logFrom){
+    if(Math.random()<0.45&&!(C&&C.partial)){   // ジャンプ禁止のお題は回り込める片側の倒木だけ
       obs.push({type:'log',y,x1:e.l-24,x2:e.r+24});
     }else{
       const f=rand(0.45,0.7);
@@ -1180,7 +1337,8 @@ function skierP(){
   ctx.beginPath();ctx.ellipse(p.x,p.y,(13-lift*4)*s,(5-lift*1.5)*s,0,0,7);ctx.fill();
   drawFigure(p.x,p.y-lift*34*s,s,P.th,SAVE.hat,SAVE.wear);
 }
-const WEARCOL={blue:'#2f6fd1',green:'#2e9b55',red:'#d63a34',white:'#f2f4f7',black:'#23262b',gold:'#d9a520'};
+const WEARCOL={blue:'#2f6fd1',green:'#2e9b55',red:'#d63a34',white:'#f2f4f7',black:'#23262b',gold:'#d9a520',
+  purple:'#7b4fc4',orange:'#f07a1f',navy:'#22345e',silver:'#aab3bd',pink:'#ef7fa8',sky:'#7cc6ef',olive:'#6f7a34',mint:'#6fd3bd'};
 function drawFigure(bx,by,s,th,hat,wear){
   const ux=Math.sin(th),uy=-Math.cos(th)*0.55;
   const nx=Math.cos(th),ny=Math.sin(th)*0.55;
@@ -1205,6 +1363,10 @@ function drawFigure(bx,by,s,th,hat,wear){
     const g=ctx.createLinearGradient(tx-7*s,ty-9*s,tx+7*s,ty+9*s);
     g.addColorStop(0,'#fff2a8');g.addColorStop(0.45,'#d9a520');g.addColorStop(1,'#8a6410');
     ctx.fillStyle=g;
+  }else if(wear==='silver'){
+    const g=ctx.createLinearGradient(tx-7*s,ty-9*s,tx+7*s,ty+9*s);
+    g.addColorStop(0,'#f4f7fa');g.addColorStop(0.45,'#aab3bd');g.addColorStop(1,'#5d6670');
+    ctx.fillStyle=g;
   }else ctx.fillStyle=WEARCOL[wear]||WEARCOL.blue;
   ctx.beginPath();ctx.ellipse(tx,ty,7.5*s,9*s,th*0.4,0,7);ctx.fill();
   if(wear==='white'){ctx.strokeStyle='#9aa8b8';ctx.lineWidth=1*s;ctx.stroke()}
@@ -1227,6 +1389,20 @@ function drawHat(hx,hy,s,hat){
   };
   if(hat==='knit_blue')knit('#3a7bd5');
   else if(hat==='knit_yellow')knit('#f2c230');
+  else if(hat==='knit_green')knit('#2e9b55');
+  else if(hat==='knit_pink')knit('#ef7fa8');
+  else if(hat==='knit_white')knit('#e9edf2');
+  else if(hat==='knit_navy')knit('#22345e');
+  else if(hat==='santa'){
+    ctx.fillStyle='#d63a34';ctx.beginPath();ctx.moveTo(hx-5*s,hy-2*s);ctx.quadraticCurveTo(hx,hy-12*s,hx+7*s,hy-8*s);ctx.lineTo(hx+5*s,hy-2*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';ctx.fillRect(hx-5.5*s,hy-3*s,11*s,2.2*s);ctx.beginPath();ctx.arc(hx+7*s,hy-8*s,1.8*s,0,7);ctx.fill();
+  }else if(hat==='goggles'){
+    ctx.fillStyle='#2b6cb0';ctx.beginPath();ctx.arc(hx,hy-0.5*s,5.6*s,Math.PI*0.9,Math.PI*2.1);ctx.fill();
+    ctx.fillStyle='#ff9a3c';ctx.strokeStyle='#1b2a3a';ctx.lineWidth=0.8*s;
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(hx-4.8*s,hy-3.2*s,9.6*s,3.4*s,1.5*s):ctx.rect(hx-4.8*s,hy-3.2*s,9.6*s,3.4*s);ctx.fill();ctx.stroke();
+  }else if(hat==='halo'){
+    ctx.strokeStyle='#ffd84a';ctx.lineWidth=1.6*s;ctx.beginPath();ctx.ellipse(hx,hy-9*s,5*s,1.8*s,0,0,7);ctx.stroke();
+  }
   else if(hat==='helmet'){
     ctx.fillStyle='#eef1f5';ctx.beginPath();ctx.arc(hx,hy-0.5*s,5.6*s,Math.PI*0.9,Math.PI*2.1);ctx.fill();
     ctx.strokeStyle='#8b97a6';ctx.lineWidth=1*s;ctx.stroke();
@@ -1383,10 +1559,12 @@ function drawHUD(){
   ctx.textAlign='left';ctx.fillStyle=hc;ctx.font='bold 22px sans-serif';
   ctx.fillText(score+' m',12,30);
   ctx.textAlign='right';ctx.font='13px sans-serif';ctx.fillStyle=hs;
-  ctx.fillText(isDebug()?'DEBUG 滞空'+JUMP.toFixed(2)+'秒 ×'+(+SAVE.dbgSpd).toFixed(2)+(SAVE.dbgHit?' 判定ON':''):'BEST '+best+' m',W-12,26);
-  {ctx.fillStyle=MODES[mode].col==='#cfe0f2'?hs:MODES[mode].col;ctx.font='bold 12px sans-serif';ctx.fillText(MODES[mode].name,W-12,44)}
+  ctx.fillText(isDebug()?'DEBUG 滞空'+JUMP.toFixed(2)+'秒 ×'+(+SAVE.dbgSpd).toFixed(2)+(SAVE.dbgHit?' 判定ON':''):CH()?'ゴールまで '+Math.max(0,CH().goal-score)+' m':'BEST '+best+' m',W-12,26);
+  {ctx.fillStyle=MODES[mode].col==='#cfe0f2'?hs:MODES[mode].col;ctx.font='bold 12px sans-serif';ctx.fillText(CH()?'お題：'+CH().name+'　'+t.toFixed(1)+'秒':MODES[mode].name,W-12,44)}
+  // チャレンジ：ゴールまでの進み具合
+  if(CH()){const w=W-24,k=Math.min(1,score/CH().goal);ctx.fillStyle='rgba(27,42,58,0.35)';ctx.fillRect(12,58,w,5);ctx.fillStyle='#ffd36a';ctx.fillRect(12,58,w*k,5)}
   ctx.textAlign='left';ctx.font='bold 13px sans-serif';ctx.fillStyle=hc;
-  ctx.fillText(Math.round((P.v||160)*0.18)+' km/h',12,50);
+  ctx.fillText(Math.round((P.v||160)*0.18)+' km/h',12,CH()?78:50);
   // 傾きゲージ
   const gx=W/2,gy=H-16,gw=150;
   const zone=(a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(gx+a/REVERSE*gw/2,gy-5,(b-a)/REVERSE*gw/2,10)};
@@ -1413,19 +1591,23 @@ function drawTitle(){
   ctx.font='bold 30px sans-serif';ctx.fillText('ダウンヒル',W/2,y+52);
   ctx.fillText('パニック',W/2,y+90);
   ctx.font='bold 14px sans-serif';ctx.fillStyle=MODES[mode].col;
-  ctx.fillText(MODES[mode].name+'モード'+(isDebug()?(SAVE.dbgHit?'（記録なし）':'（当たり判定なし・記録なし）'):'　BEST '+best+' m'),W/2,y+128);
+  const C=CH();
+  ctx.fillText(C?'お題：'+C.name+'（'+C.goal+' m）'+(chalDone(C.id)?'　✅ '+SAVE.chalBest[C.id].toFixed(1)+'秒':''):MODES[mode].name+'モード'+(isDebug()?(SAVE.dbgHit?'（記録なし）':'（当たり判定なし・記録なし）'):'　BEST '+best+' m'),W/2,y+128);
   ctx.fillStyle='#ffd36a';ctx.font='bold 17px sans-serif';
   if(Math.floor(performance.now()/500)%2===0)ctx.fillText(isPC?'クリック / ジャンプキーでスタート':'タップでスタート',W/2,y+170);
   ctx.fillStyle='rgba(255,255,255,0.7)';ctx.font='11px sans-serif';ctx.fillText(VERSION,W/2,y+192);
 }
 function drawOver(){
   const y=panel(260);ctx.textAlign='center';
-  ctx.fillStyle='#ff8a7a';ctx.font='bold 20px sans-serif';
-  REASONS[reason].split('\n').forEach((s,i)=>ctx.fillText(s,W/2,y+46+i*26));
-  ctx.fillStyle='#fff';ctx.font='bold 40px sans-serif';ctx.fillText(score+' m',W/2,y+136);
-  ctx.font='15px sans-serif';ctx.fillStyle=MODES[mode].col;ctx.fillText(MODES[mode].name+(isDebug()?'モード（記録なし）':'　BEST '+best+' m'),W/2,y+164);
+  const C=CH(),ok=reason==='clear';
+  ctx.fillStyle=ok?'#a8e07a':'#ff8a7a';ctx.font=ok?'bold 30px sans-serif':'bold 20px sans-serif';
+  REASONS[reason].split('\n').forEach((s,i)=>ctx.fillText(s,W/2,y+(ok?56:46)+i*26));
+  ctx.fillStyle='#fff';ctx.font='bold 40px sans-serif';ctx.fillText(ok?chalTime.toFixed(1)+' 秒':score+' m',W/2,y+136);
+  ctx.font='15px sans-serif';ctx.fillStyle=MODES[mode].col;
+  ctx.fillText(C?'お題：'+C.name+(ok?'':'　ゴールまで '+Math.max(0,C.goal-score)+' m')+(chalDone(C.id)&&!isDebug()?'　BEST '+SAVE.chalBest[C.id].toFixed(1)+'秒':''):MODES[mode].name+(isDebug()?'モード（記録なし）':'　BEST '+best+' m'),W/2,y+164);
+  if(ok&&chalNewBest){ctx.fillStyle='#ffd36a';ctx.font='bold 16px sans-serif';ctx.fillText('NEW RECORD!',W/2,y+192)}
   if(newRec){ctx.fillStyle='#ffd36a';ctx.font='bold 16px sans-serif';ctx.fillText('NEW RECORD!',W/2,y+192)}
-  if(runNew.length){ctx.fillStyle='#a8e07a';ctx.font='bold 14px sans-serif';ctx.fillText('🏆 実績を'+runNew.length+'個解除！',W/2,y+(newRec?212:196))}
+  if(runNew.length){ctx.fillStyle='#a8e07a';ctx.font='bold 14px sans-serif';ctx.fillText('🏆 実績を'+runNew.length+'個解除！',W/2,y+(newRec||chalNewBest?212:196))}
   if(overT>0.7&&Math.floor(performance.now()/500)%2===0){
     ctx.fillStyle='#ffd36a';ctx.font='bold 16px sans-serif';ctx.fillText('タップでリトライ',W/2,y+232);
   }
@@ -1433,11 +1615,12 @@ function drawOver(){
 
 let last=performance.now();
 function loop(now){
-  const menu=(state==='title'||state==='over')&&!cfgOpen&&!helpOpen&&!achOpen&&!rankOpen;
+  const menu=(state==='title'||state==='over')&&!cfgOpen&&!helpOpen&&!achOpen&&!rankOpen&&!chalOpen;
+  chalb.classList.toggle('show',menu&&!!CH());
   tools.classList.toggle('show',menu);modeb.classList.toggle('show',menu);timeb.classList.toggle('show',menu);dbgp.classList.toggle('show',menu&&isDebug());skipb.classList.toggle('show',state==='play'&&isDebug()&&!paused);
   pauseb.classList.toggle('show',state==='play'&&isDebug());
   const canSend=state==='over'&&lastRun&&!lastRun.sent&&lastRun.score>0;
-  rankb.classList.toggle('show',!!FIREBASE_CONFIG&&menu&&(state==='title'||canSend||(state==='over'&&overT>0.7)));
+  rankb.classList.toggle('show',!!FIREBASE_CONFIG&&menu&&!CH()&&(state==='title'||canSend||(state==='over'&&overT>0.7)));   // チャレンジはランキングなし
   const rt=canSend?'🌐 ランキングに登録':'🌐 ランキング';if(rankb.textContent!==rt)rankb.textContent=rt;
   pauseb.classList.toggle('on',paused);const pt=paused?'▶ 再開':'⏸ 一時停止';if(pauseb.textContent!==pt)pauseb.textContent=pt;
   if(state==='play'&&paused&&isDebug())dbgp.classList.add('show');
